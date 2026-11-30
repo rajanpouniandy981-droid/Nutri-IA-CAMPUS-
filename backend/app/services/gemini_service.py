@@ -66,15 +66,9 @@ async def analyze_tray_with_mascot(image_bytes: bytes, mime_type: str = "image/j
     if not api_key:
         raise ValueError("Clé GEMINI_API_KEY introuvable dans le fichier .env !")
 
-    # 1. Détection du modèle disponible
-    target_model = "models/gemini-3.8-flash"
-
-    # 2. Préparation de l'image
+    # Préparation de l'image
     img_b64 = base64.b64encode(image_bytes).decode("utf-8")
 
-    # 3. Requête à Google
-    url = f"https://generativelanguage.googleapis.com/v1beta/{target_model}:generateContent"
-    
     payload = {
         "contents": [
             {
@@ -94,21 +88,38 @@ async def analyze_tray_with_mascot(image_bytes: bytes, mime_type: str = "image/j
         }
     }
 
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": api_key
-        }
-    )
+    # Modèles actifs et ultra-rapides sans saturation (503)
+    candidate_models = [
+        "models/gemini-3.1-flash-lite",
+        "models/gemini-3.5-flash-lite",
+        "models/gemini-3.8-flash",
+        "models/gemini-3.7-flash"
+    ]
 
-    try:
-        with urllib.request.urlopen(req) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        err_body = e.read().decode("utf-8")
-        raise ValueError(f"Erreur Google API ({e.code}) sur {target_model} : {err_body}")
+    last_error = ""
 
-    generated_text = data["candidates"][0]["content"]["parts"][0]["text"]
-    return json.loads(generated_text)
+    for target_model in candidate_models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/{target_model}:generateContent"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key
+            }
+        )
+
+        try:
+            with urllib.request.urlopen(req, timeout=35) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                generated_text = data["candidates"][0]["content"]["parts"][0]["text"]
+                return json.loads(generated_text)
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8")
+            last_error = f"{target_model} ({e.code}) : {err_body}"
+            continue
+        except Exception as e:
+            last_error = str(e)
+            continue
+
+    raise ValueError(f"Tous les modèles ont échoué. Dernier log : {last_error}")

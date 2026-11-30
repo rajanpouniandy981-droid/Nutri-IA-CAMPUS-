@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutri IA — Ton espace nutrition</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+            <span>nutri<span class="brand-highlight">ia.</span></span>
+        </div>
+
+        <div class="sidebar-label">MENU PRINCIPAL</div>
+
+        <nav class="navigation">
+            <a href="#" class="nav-link active">
+                <i class="fa-solid fa-house"></i>
+                <span>Accueil</span>
+            </a>
+
+            <a href="#" class="nav-link">
+                <i class="fa-solid fa-camera"></i>
+                <span>Scanner un repas</span>
+                <span class="new-tag">IA</span>
+            </a>
+
+            <a href="#" class="nav-link">
+                <i class="fa-solid fa-calendar-days"></i>
+                <span>Historique</span>
+            </a>
+
+            <a href="#" class="nav-link">
+                <i class="fa-solid fa-gamepad"></i>
+                <span>Jeux nutrition</span>
+                <span class="nav-dot"></span>
+            </a>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="assistant-card">
+            <div class="assistant-icon">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <h3>Un petit conseil ?</h3>
+            <p>Ton assistant nutrition est là pour t'aider au quotidien.</p>
+            <a href="#">Discuter avec l'IA <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <div class="sidebar-profile">
+            <div class="avatar">S</div>
+            <div class="profile-info">
+                <strong>Mon espace</strong>
+                <span>Étudiant·e</span>
+            </div>
+            <i class="fa-solid fa-ellipsis"></i>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="breadcrumb">
+                <span>Mon espace</span>
+                <i class="fa-solid fa-chevron-right"></i>
+                <strong>Accueil</strong>
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-button" aria-label="Notifications">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="notification-dot"></span>
+                </button>
+
+                <div class="topbar-profile">
+                    <div class="avatar small-avatar">S</div>
+                    <div>
+                        <strong>Bonjour !</strong>
+                        <span>Mon profil</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+
+        <!-- WELCOME -->
+        <section class="welcome-section">
+
+            <div class="welcome-text">
+                <div class="date-label">
+                    <i class="fa-regular fa-sun"></i>
+                    TON ESPACE NUTRITION
+                </div>
+
+                <h1>Prends soin de toi,<br><span>une assiette à la fois.</span></h1>
+
+                <p>
+                    Chaque petit choix compte. Découvre ton équilibre
+                    alimentaire et avance à ton rythme.
+                </p>
+
+                <div class="welcome-actions">
+                    <a href="#" class="primary-button">
+                        <i class="fa-solid fa-camera"></i>
+                        Scanner mon repas
+                    </a>
+
+                    <a href="#" class="secondary-button">
+                        <i class="fa-solid fa-chart-line"></i>
+                        Voir mes progrès
+                    </a>
+                </div>
+            </div>
+
+            <div class="welcome-decoration">
+                <div class="decoration-circle circle-one"></div>
+                <div class="decoration-circle circle-two"></div>
+
+                <div class="welcome-illustration">
+                    <i class="fa-solid fa-seedling"></i>
+                </div>
+
+                <div class="floating-note">
+                    <i class="fa-solid fa-heart"></i>
+                    <span>Ton bien-être avant tout</span>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- DAILY OVERVIEW -->
+        <section class="section-block">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">TON BILAN DU JOUR</span>
+                    <h2>Vue d'ensemble</h2>
+                    <p>Voici où tu en es aujourd'hui.</p>
+                </div>
+
+                <button class="date-button">
+                    <i class="fa-regular fa-calendar"></i>
+                    Aujourd'hui
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+            </div>
+
+
+            <!-- KPI CARDS -->
+            <div class="stats-grid">
+
+                <article class="stat-card calorie-card">
+                    <div class="stat-top">
+                        <div class="stat-icon calorie-icon">
+                            <i class="fa-solid fa-fire-flame-curved"></i>
+                        </div>
+                        <span class="stat-status">Aujourd'hui</span>
+                    </div>
+
+                    <p class="stat-label">Calories consommées</p>
+
+                    <div class="stat-number">
+                        <strong>1 250</strong>
+                        <span>kcal</span>
+                    </div>
+
+                    <div class="stat-progress">
+                        <div class="progress-track">
+                            <div class="progress-fill calorie-fill"></div>
+                        </div>
+                    </div>
+
+                    <p class="stat-footer">Sur un repère de <strong>2 000 kcal</strong></p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon protein-icon">
+                            <i class="fa-solid fa-dumbbell"></i>
+                        </div>
+                        <span class="stat-mini-label">Protéines</span>
+                    </div>
+
+                    <p class="stat-label">Apport en protéines</p>
+
+                    <div class="stat-number">
+                        <strong>52</strong>
+                        <span>g</span>
+                    </div>
+
+                    <div class="stat-progress">
+                        <div class="progress-track">
+                            <div class="progress-fill protein-fill"></div>
+                        </div>
+                    </div>
+
+                    <p class="stat-footer">Repère : <strong>90 g</strong></p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon carbs-icon">
+                            <i class="fa-solid fa-wheat-awn"></i>
+                        </div>
+                        <span class="stat-mini-label">Glucides</span>
+                    </div>
+
+                    <p class="stat-label">Apport en glucides</p>
+
+                    <div class="stat-number">
+                        <strong>145</strong>
+                        <span>g</span>
+                    </div>
+
+                    <div class="stat-progress">
+                        <div class="progress-track">
+                            <div class="progress-fill carbs-fill"></div>
+                        </div>
+                    </div>
+
+                    <p class="stat-footer">Repère : <strong>250 g</strong></p>
+                </article>
+
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon fat-icon">
+                            <i class="fa-solid fa-droplet"></i>
+                        </div>
+                        <span class="stat-mini-label">Lipides</span>
+                    </div>
+
+                    <p class="stat-label">Apport en lipides</p>
+
+                    <div class="stat-number">
+                        <strong>38</strong>
+                        <span>g</span>
+                    </div>
+
+                    <div class="stat-progress">
+                        <div class="progress-track">
+                            <div class="progress-fill fat-fill"></div>
+                        </div>
+                    </div>
+
+                    <p class="stat-footer">Repère : <strong>70 g</strong></p>
+                </article>
+
+            </div>
+        </section>
+
+
+        <!-- DASHBOARD GRID -->
+        <section class="dashboard-grid">
+
+            <!-- CALORIE BALANCE -->
+            <article class="panel nutrition-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">TON ÉQUILIBRE</span>
+                        <h2>Mon énergie</h2>
+                    </div>
+
+                    <button class="more-button" aria-label="Plus d'options">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                </div>
+
+                <div class="calorie-content">
+
+                    <div class="calorie-ring">
+                        <div class="ring-inner">
+                            <span>CONSOMMÉ</span>
+                            <strong>1 250</strong>
+                            <small>kcal</small>
+                        </div>
+                    </div>
+
+                    <div class="calorie-details">
+                        <div class="detail-line">
+                            <span class="detail-dot consumed-dot"></span>
+                            <div>
+                                <span>Consommées</span>
+                                <strong>1 250 kcal</strong>
+                            </div>
+                        </div>
+
+                        <div class="detail-line">
+                            <span class="detail-dot remaining-dot"></span>
+                            <div>
+                                <span>Repère restant</span>
+                                <strong>750 kcal</strong>
+                            </div>
+                        </div>
+
+                        <div class="detail-line">
+                            <span class="detail-dot target-dot"></span>
+                            <div>
+                                <span>Repère journalier</span>
+                                <strong>2 000 kcal</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="insight-box">
+                    <div class="insight-icon">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <p>
+                        Un suivi est un outil pour mieux comprendre tes habitudes,
+                        pas une obligation de respecter un chiffre exact.
+                    </p>
+                </div>
+
+            </article>
+
+
+            <!-- MEALS -->
+            <article class="panel meals-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">TON JOURNAL</span>
+                        <h2>Mes repas</h2>
+                    </div>
+
+                    <a href="#" class="text-link">Tout voir <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="meal-list">
+
+                    <div class="meal-item">
+                        <div class="meal-visual breakfast-visual">
+                            <i class="fa-solid fa-mug-hot"></i>
+                        </div>
+
+                        <div class="meal-info">
+                            <span class="meal-time">08:30 · PETIT-DÉJEUNER</span>
+                            <strong>Petit-déjeuner</strong>
+                            <span>Yaourt, banane et céréales</span>
+                        </div>
+
+                        <div class="meal-calories">
+                            <strong>320</strong>
+                            <span>kcal</span>
+                        </div>
+                    </div>
+
+                    <div class="meal-divider"></div>
+
+                    <div class="meal-item">
+                        <div class="meal-visual lunch-visual">
+                            <i class="fa-solid fa-bowl-food"></i>
+                        </div>
+
+                        <div class="meal-info">
+                            <span class="meal-time">12:30 · DÉJEUNER</span>
+                            <strong>Déjeuner CROUS</strong>
+                            <span>Riz, poulet et légumes</span>
+                        </div>
+
+                        <div class="meal-calories">
+                            <strong>650</strong>
+                            <span>kcal</span>
+                        </div>
+                    </div>
+
+                    <div class="meal-divider"></div>
+
+                    <div class="meal-item">
+                        <div class="meal-visual snack-visual">
+                            <i class="fa-solid fa-apple-whole"></i>
+                        </div>
+
+                        <div class="meal-info">
+                            <span class="meal-time">16:00 · COLLATION</span>
+                            <strong>Petite collation</strong>
+                            <span>Une pomme et quelques amandes</span>
+                        </div>
+
+                        <div class="meal-calories">
+                            <strong>280</strong>
+                            <span>kcal</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <a href="#" class="add-meal-button">
+                    <i class="fa-solid fa-plus"></i>
+                    Ajouter un repas
+                </a>
+
+            </article>
+
+
+            <!-- HYDRATION -->
+            <article class="panel hydration-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">PRENDS UNE PAUSE</span>
+                        <h2>Hydratation</h2>
+                    </div>
+
+                    <div class="panel-icon water-panel-icon">
+                        <i class="fa-solid fa-glass-water"></i>
+                    </div>
+                </div>
+
+                <div class="water-content">
+                    <div class="water-number">
+                        <strong>1,2</strong>
+                        <span>/ 2 L</span>
+                    </div>
+                    <p>Un peu d'eau, un peu de douceur.</p>
+                </div>
+
+                <div class="water-progress">
+                    <div class="water-progress-fill"></div>
+                </div>
+
+                <div class="water-glasses">
+                    <div class="glass filled"><i class="fa-solid fa-glass-water"></i></div>
+                    <div class="glass filled"><i class="fa-solid fa-glass-water"></i></div>
+                    <div class="glass filled"><i class="fa-solid fa-glass-water"></i></div>
+                    <div class="glass empty"><i class="fa-solid fa-glass-water"></i></div>
+                    <div class="glass empty"><i class="fa-solid fa-glass-water"></i></div>
+                </div>
+
+                <button class="water-button">
+                    <i class="fa-solid fa-plus"></i>
+                    Ajouter un verre
+                </button>
+
+            </article>
+
+
+            <!-- CHALLENGE -->
+            <article class="panel challenge-panel">
+
+                <div class="challenge-top">
+                    <span class="challenge-badge">
+                        <i class="fa-solid fa-star"></i>
+                        PETIT DÉFI DU JOUR
+                    </span>
+
+                    <div class="challenge-decoration">
+                        <i class="fa-solid fa-carrot"></i>
+                    </div>
+                </div>
+
+                <h2>Ajoute un peu de couleur à ton assiette !</h2>
+
+                <p>
+                    Essaie de découvrir un fruit ou un légume que tu n'as
+                    pas l'habitude de manger.
+                </p>
+
+                <div class="challenge-footer">
+                    <span><i class="fa-solid fa-gift"></i> + 20 XP</span>
+                    <a href="#">Découvrir <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+            </article>
+
+
+            <!-- AI SCANNER -->
+            <article class="panel scanner-panel">
+
+                <div class="scanner-content">
+                    <div class="scanner-tag">
+                        <i class="fa-solid fa-sparkles"></i>
+                        NUTRI IA
+                    </div>
+
+                    <h2>Et si ton assiette avait des choses à raconter ?</h2>
+
+                    <p>
+                        Prends ton repas en photo et laisse l'IA t'aider
+                        à comprendre ce qu'il contient.
+                    </p>
+
+                    <a href="#" class="scanner-button">
+                        <i class="fa-solid fa-camera"></i>
+                        Analyser mon assiette
+                    </a>
+                </div>
+
+                <div class="scanner-decoration">
+                    <div class="scanner-circle">
+                        <i class="fa-solid fa-bowl-food"></i>
+                    </div>
+                    <span class="scanner-spark spark-one">✦</span>
+                    <span class="scanner-spark spark-two">✧</span>
+                    <span class="scanner-spark spark-three">✦</span>
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div>
+                <span class="footer-logo"><i class="fa-solid fa-leaf"></i> nutriia.</span>
+                <span>Ton équilibre, à ton rythme.</span>
+            </div>
+
+            <span class="footer-right">Fait avec soin <i class="fa-solid fa-heart"></i></span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
