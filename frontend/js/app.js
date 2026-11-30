@@ -2,7 +2,7 @@
 // NUTR'IA CAMPUS — FRONTEND SCRIPT (app.js)
 // ==========================================
 
-const API_URL = "http://127.0.0.1:8000/api/scan";
+const API_URL = "https://nutri-ia-campus.onrender.com/api/scan";
 
 document.addEventListener("DOMContentLoaded", () => {
     // 1. Création d'un input file caché avec support caméra mobile
