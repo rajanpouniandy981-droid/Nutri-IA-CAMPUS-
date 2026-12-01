@@ -1989,3 +1989,36 @@ a {
     border-radius: 8px;
     margin: 12px 0 16px;
 }
+
+
+/* =========================================
+   CHOIX D'OBJECTIF 
+========================================= */
+
+.goals-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 16px 0 20px;
+}
+
+.goal-option-card {
+    width: 100%;
+    text-align: left;
+    background: var(--background);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 16px;
+    color: var(--deep-green);
+    transition: 0.2s ease;
+}
+
+.goal-option-card:hover {
+    border-color: var(--jade);
+    background: #eef6f1;
+}
+
+.goal-option-card.selected {
+    border-color: var(--deep-green);
+    background: #e6f4ec;
+}
