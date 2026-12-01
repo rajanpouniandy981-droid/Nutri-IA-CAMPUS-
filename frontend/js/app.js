@@ -1,5 +1,5 @@
 // ==========================================
-// NUTR'IA CAMPUS — VERSION LÉGÈRE (app.js)
+// NUTR'IA CAMPUS — LOGIQUE UNIFIÉE (app.js)
 // ==========================================
 
 const API_URL = "https://nutri-ia-campus.onrender.com/api/scan";
@@ -22,60 +22,163 @@ function saveUserGoal(goal) {
     if (badgeText) badgeText.textContent = `Objectif : ${goal}`;
 }
 
+// ==========================================
+// ENVOI VERS L'API IA
+// ==========================================
+
+async function analyzeMealFile(file, onSuccessCallback) {
+    showModalLoading(getCurrentGoal());
+
+    try {
+        const formData = new FormData();
+        formData.append("image", file);
+
+        const response = await fetch(API_URL, {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) throw new Error(`Erreur serveur (${response.status})`);
+
+        const data = await response.json();
+        showModalResult(data, getCurrentGoal());
+        updateDashboard(data);
+
+        if (typeof onSuccessCallback === "function") {
+            onSuccessCallback(data);
+        }
+    } catch (error) {
+        showModalError(error.message);
+    }
+}
+
+// ==========================================
+// INITIALISATION AU CHARGEMENT DU DOM
+// ==========================================
+
 document.addEventListener("DOMContentLoaded", () => {
     saveUserGoal(getCurrentGoal());
 
-    const fileInput = document.createElement("input");
-    fileInput.type = "file";
-    fileInput.accept = "image/*";
-    fileInput.capture = "environment";
-    fileInput.style.display = "none";
-    document.body.appendChild(fileInput);
-
-    // Boutons scan
-    document.querySelectorAll(".primary-button, .scanner-button, .nav-link").forEach(btn => {
-        if (btn.innerText.toLowerCase().includes("scanner") || btn.innerText.toLowerCase().includes("analyser")) {
-            btn.addEventListener("click", (e) => {
-                e.preventDefault();
-                fileInput.click();
-            });
-        }
-    });
-
-    // Bouton "Voir mes progrès" et badge d'objectif
+    // 1. Gestion de la modale d'objectifs (index.html)
     const progressBtn = document.getElementById("btn-progress");
     const goalBadgeBtn = document.getElementById("current-goal-badge");
-    if (progressBtn) progressBtn.addEventListener("click", (e) => { e.preventDefault(); showGoalModal(); });
-    if (goalBadgeBtn) goalBadgeBtn.addEventListener("click", (e) => { e.preventDefault(); showGoalModal(); });
+    if (progressBtn) {
+        progressBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            showGoalModal();
+        });
+    }
+    if (goalBadgeBtn) {
+        goalBadgeBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            showGoalModal();
+        });
+    }
 
-    // Scan photo
-    fileInput.addEventListener("change", async (event) => {
-        const file = event.target.files[0];
-        if (!file) return;
+    // 2. Gestion de la page dédiée Scanner (scanner.html)
+    const imageInput = document.getElementById("meal-image");
+    const browseButton = document.getElementById("browse-button");
+    const uploadZone = document.getElementById("upload-zone");
+    const uploadEmpty = document.getElementById("upload-empty");
+    const uploadPreview = document.getElementById("upload-preview");
+    const imagePreview = document.getElementById("image-preview");
+    const fileName = document.getElementById("file-name");
+    const fileSize = document.getElementById("file-size");
+    const removeButton = document.getElementById("remove-image");
+    const analyzeButton = document.getElementById("analyze-button");
+    const scannerMessage = document.getElementById("scanner-message");
 
-        showModalLoading(getCurrentGoal());
+    if (imageInput && uploadZone) {
+        let currentImageUrl = null;
+        let selectedFile = null;
 
-        try {
-            const formData = new FormData();
-            formData.append("image", file);
+        function handleImage(file) {
+            const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
-            const response = await fetch(API_URL, {
-                method: "POST",
-                body: formData
-            });
+            if (!allowedTypes.includes(file.type)) {
+                scannerMessage.textContent = "Format non accepté. Choisis une image JPG, PNG ou WEBP.";
+                return;
+            }
 
-            if (!response.ok) throw new Error(`Erreur serveur (${response.status})`);
+            if (file.size > 10 * 1024 * 1024) {
+                scannerMessage.textContent = "Ton image dépasse 10 Mo. Choisis une image plus légère.";
+                return;
+            }
 
-            const data = await response.json();
-            showModalResult(data, getCurrentGoal());
-            updateDashboard(data);
-        } catch (error) {
-            showModalError(error.message);
-        } finally {
-            fileInput.value = "";
+            if (currentImageUrl) {
+                URL.revokeObjectURL(currentImageUrl);
+            }
+
+            selectedFile = file;
+            currentImageUrl = URL.createObjectURL(file);
+
+            imagePreview.src = currentImageUrl;
+            fileName.textContent = file.name;
+            fileSize.textContent = (file.size / (1024 * 1024)).toFixed(2) + " Mo";
+
+            uploadEmpty.hidden = true;
+            uploadPreview.hidden = false;
+            analyzeButton.disabled = false;
+            scannerMessage.textContent = "Ta photo est prête. Tu peux lancer l'analyse !";
         }
-    });
+
+        function resetImage() {
+            imageInput.value = "";
+            selectedFile = null;
+
+            if (currentImageUrl) {
+                URL.revokeObjectURL(currentImageUrl);
+                currentImageUrl = null;
+            }
+
+            imagePreview.src = "";
+            uploadEmpty.hidden = false;
+            uploadPreview.hidden = true;
+            analyzeButton.disabled = true;
+            scannerMessage.textContent = "Ajoute une photo pour pouvoir continuer.";
+        }
+
+        browseButton.addEventListener("click", () => imageInput.click());
+
+        imageInput.addEventListener("change", () => {
+            const file = imageInput.files[0];
+            if (file) handleImage(file);
+        });
+
+        removeButton.addEventListener("click", resetImage);
+
+        analyzeButton.addEventListener("click", () => {
+            if (!selectedFile) return;
+            analyzeMealFile(selectedFile, () => {
+                scannerMessage.textContent = "Analyse terminée !";
+            });
+        });
+
+        // Drag & Drop
+        uploadZone.addEventListener("dragover", (event) => {
+            event.preventDefault();
+            uploadZone.classList.add("dragging");
+        });
+
+        uploadZone.addEventListener("dragleave", () => {
+            uploadZone.classList.remove("dragging");
+        });
+
+        uploadZone.addEventListener("drop", (event) => {
+            event.preventDefault();
+            uploadZone.classList.remove("dragging");
+
+            const file = event.dataTransfer.files[0];
+            if (file) {
+                handleImage(file);
+            }
+        });
+    }
 });
+
+// ==========================================
+// MODALE OBJECTIFS & RÉSULTATS IA
+// ==========================================
 
 function showGoalModal() {
     const overlay = getOrCreateModal();
