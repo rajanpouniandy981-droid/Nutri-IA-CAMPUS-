@@ -70,15 +70,17 @@
     async function chargerJour() {
         const [debut, fin] = bornesPeriode("jour", new Date());
         etat.activitesJour = await chargerActivites(debut, fin);
-        const { data } = await sb.from("eau").select("*")
-            .gte("bu_le", debut.toISOString()).lt("bu_le", fin.toISOString())
-            .order("bu_le", { ascending: false });
-        etat.eauJour = data || [];
+        try {
+            etat.eauJour = await Eau.aujourdhui();
+        } catch (err) {
+            $("erreur-eau").textContent = err.message;
+            etat.eauJour = [];
+        }
     }
 
     // ---------- Hydratation ----------
     function afficherEau() {
-        const bu = etat.eauJour.reduce((t, e) => t + e.quantite_ml, 0);
+        const bu = Eau.total(etat.eauJour);
         const besoin = Sante.besoinEauMl(etat.poids, etat.activitesJour);
         const effort = etat.activitesJour.reduce((t, a) => t + Sante.eauApresEffortMl(a.intensite, a.duree_min), 0);
         $("eau-bue").textContent = Format.litres(bu);
@@ -94,21 +96,29 @@
     }
 
     document.querySelectorAll("[data-eau]").forEach(btn => btn.addEventListener("click", async () => {
+        $("erreur-eau").textContent = "";
         btn.disabled = true;
-        const { data, error } = await sb.from("eau").insert({ quantite_ml: Number(btn.dataset.eau) }).select().single();
-        btn.disabled = false;
-        if (!error) {
-            etat.eauJour.unshift(data);
+        try {
+            etat.eauJour.unshift(await Eau.ajouter(Number(btn.dataset.eau)));
             afficherEau();
+        } catch (err) {
+            $("erreur-eau").textContent = err.message;
+        } finally {
+            btn.disabled = false;
         }
     }));
 
     $("annuler-eau").addEventListener("click", async () => {
         const dernier = etat.eauJour[0];
         if (!dernier) return;
-        await sb.from("eau").delete().eq("id", dernier.id);
-        etat.eauJour.shift();
-        afficherEau();
+        $("erreur-eau").textContent = "";
+        try {
+            await Eau.supprimer(dernier);
+            etat.eauJour.shift();
+            afficherEau();
+        } catch (err) {
+            $("erreur-eau").textContent = err.message;
+        }
     });
 
     // ---------- Chiffres ----------

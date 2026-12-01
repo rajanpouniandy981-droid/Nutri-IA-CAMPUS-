@@ -3025,3 +3025,33 @@ a {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* =========================================
+   HYDRATATION DE L'ACCUEIL (js/accueil-eau.js)
+========================================= */
+.water-glasses { flex-wrap: wrap; }
+.water-button { cursor: pointer; }
+.water-button:disabled { opacity: 0.6; cursor: wait; }
+
+.water-infos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 8px 0 0;
+    font-size: 11px;
+    color: #397A72;
+}
+
+.water-annuler {
+    border: none;
+    background: none;
+    padding: 0;
+    color: #6E8C86;
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+}
+
+.water-message:empty { display: none; }

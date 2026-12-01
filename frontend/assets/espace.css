@@ -221,7 +221,7 @@
     gap: 8px;
 }
 
-.bouton-principal { background: var(--deep-green); color: #fff; }
+.bouton-principal { background: var(--deep-green); color: #fff; text-decoration: none; }
 .bouton-principal:hover { background: var(--deep-green-soft); }
 .bouton-secondaire { background: var(--cream); color: var(--deep-green); }
 .bouton-secondaire:hover { background: var(--jade); }

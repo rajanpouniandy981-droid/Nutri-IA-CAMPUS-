@@ -8,7 +8,10 @@
 
 window.Session = (() => {
     const cfg = window.NUTRI_CONFIG;
-    const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    // Tant que config.js contient les valeurs d'exemple, la connexion ne peut pas marcher
+    const configuree = !/votre-projet|votre_cle/.test(cfg.SUPABASE_URL + cfg.SUPABASE_ANON_KEY)
+        && Boolean(window.supabase);
+    const sb = configuree ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
     const esc = Format.texte;
 
     function ecran() {
@@ -61,9 +64,17 @@ window.Session = (() => {
             e.preventDefault();
             erreur.textContent = "";
             const email = form.email.value.trim(), password = form.mdp.value;
-            const { data, error } = mode === "connexion"
-                ? await sb.auth.signInWithPassword({ email, password })
-                : await sb.auth.signUp({ email, password });
+            const bouton = form.querySelector("button");
+            bouton.disabled = true;
+            let data, error;
+            try {
+                ({ data, error } = mode === "connexion"
+                    ? await sb.auth.signInWithPassword({ email, password })
+                    : await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href } }));
+            } catch (err) {
+                error = err;
+            }
+            bouton.disabled = false;
             if (error) {
                 erreur.textContent = traduireErreur(error.message);
                 return;
@@ -76,7 +87,24 @@ window.Session = (() => {
         });
     }
 
+    function ecranNonConfigure() {
+        afficherContenu(false);
+        ecran().innerHTML = `
+            <div class="carte-session">
+                <img class="mascotte-session" src="Tortue marine souriante en train de saluer.png" alt="">
+                <h1>Connexion bientôt disponible</h1>
+                <p>Les comptes ne sont pas encore activés sur cette version de Nutri'IA.</p>
+                <p class="discret petit">Pour l'équipe : renseigner <code>SUPABASE_URL</code> et
+                <code>SUPABASE_ANON_KEY</code> dans <code>frontend/js/config.js</code>
+                (voir <code>docs/mise-en-place-profil-activite.md</code>).</p>
+                <a class="bouton-principal" href="index.html">Retour à l'accueil</a>
+            </div>`;
+    }
+
     function traduireErreur(msg) {
+        if (/failed to fetch|networkerror|load failed/i.test(msg)) return "Impossible de joindre le serveur. Vérifie ta connexion internet et réessaie.";
+        if (/rate limit|too many/i.test(msg)) return "Trop d'essais d'affilée. Attends une minute avant de réessayer.";
+        if (/signup.*disabled/i.test(msg)) return "Les inscriptions sont désactivées pour le moment.";
         if (/invalid login/i.test(msg)) return "E-mail ou mot de passe incorrect.";
         if (/already registered/i.test(msg)) return "Un compte existe déjà avec cet e-mail.";
         if (/password/i.test(msg)) return "Le mot de passe doit faire au moins 8 caractères.";
@@ -151,20 +179,36 @@ window.Session = (() => {
     }
 
     async function demarrer() {
+        if (!configuree) {
+            ecranNonConfigure();
+            return new Promise(() => {}); // la page attend : rien à afficher sans compte
+        }
         const { data } = await sb.auth.getSession();
         if (data.session) return verifierProfil(data.session.user);
         return new Promise(resoudre => formulaireConnexion(resoudre));
     }
 
+    // Utilisateur connecté ou null, sans afficher d'écran (pour l'accueil)
+    async function utilisateurConnecte() {
+        if (!configuree) return null;
+        try {
+            const { data } = await sb.auth.getSession();
+            return data.session?.user || null;
+        } catch (e) {
+            return null;
+        }
+    }
+
     async function jeton() {
+        if (!configuree) return null;
         const { data } = await sb.auth.getSession();
         return data.session?.access_token;
     }
 
     async function deconnexion() {
-        await sb.auth.signOut();
+        if (sb) await sb.auth.signOut();
         location.reload();
     }
 
-    return { sb, demarrer, jeton, deconnexion, esc };
+    return { sb, configuree, demarrer, utilisateurConnecte, jeton, deconnexion, esc };
 })();
