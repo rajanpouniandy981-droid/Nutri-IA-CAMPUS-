@@ -30,26 +30,45 @@
         <div class="sidebar-label">MENU PRINCIPAL</div>
 
         <nav class="navigation">
-            <a href="#" class="nav-link active">
+            <a href="index.html" class="nav-link active">
                 <i class="fa-solid fa-house"></i>
                 <span>Accueil</span>
             </a>
 
-            <a href="#" class="nav-link">
+            <a href="scanner.html" class="nav-link">
                 <i class="fa-solid fa-camera"></i>
                 <span>Scanner un repas</span>
                 <span class="new-tag">IA</span>
             </a>
 
-            <a href="#" class="nav-link">
+            <a href="nutrition.html" class="nav-link">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Ma nutrition</span>
+            </a>
+
+            <a href="historique.html" class="nav-link">
                 <i class="fa-solid fa-calendar-days"></i>
                 <span>Historique</span>
             </a>
+        </nav>
 
+        <div class="sidebar-label second-label">DÉCOUVRIR</div>
+
+        <nav class="navigation">
             <a href="#" class="nav-link">
                 <i class="fa-solid fa-gamepad"></i>
                 <span>Jeux nutrition</span>
                 <span class="nav-dot"></span>
+            </a>
+
+            <a href="#" class="nav-link">
+                <i class="fa-solid fa-basket-shopping"></i>
+                <span>Mes courses</span>
+            </a>
+
+            <a href="#" class="nav-link">
+                <i class="fa-solid fa-refrigerator"></i>
+                <span>Mon frigo</span>
             </a>
         </nav>
 
@@ -122,14 +141,14 @@
                 </p>
 
                 <div class="welcome-actions">
-                    <a href="#" class="primary-button">
+                    <a href="scanner.html" class="primary-button">
                         <i class="fa-solid fa-camera"></i>
                         Scanner mon repas
                     </a>
 
                     <a href="#" id="btn-progress" class="secondary-button">
                         <i class="fa-solid fa-chart-line"></i>
-                        Voir mes progrès
+                        Mon objectif
                     </a>
                 </div>
             </div>
@@ -152,19 +171,21 @@
 
 
         <!-- DAILY OVERVIEW -->
-        <div class="section-heading">
-    <div>
-        <span class="eyebrow">TON BILAN DU JOUR</span>
-        <h2>Vue d'ensemble</h2>
-        <p>Voici où tu en es aujourd'hui.</p>
-    </div>
+        <section class="section-block">
 
-    <button id="current-goal-badge" class="date-button" type="button">
-        <i class="fa-solid fa-bullseye"></i>
-        <span id="goal-badge-text">Objectif : Équilibre &amp; forme</span>
-        <i class="fa-solid fa-pen"></i>
-    </button>
-    </div>
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">TON BILAN DU JOUR</span>
+                    <h2>Vue d'ensemble</h2>
+                    <p>Voici où tu en es aujourd'hui.</p>
+                </div>
+
+                <button id="current-goal-badge" class="date-button" type="button">
+                    <i class="fa-solid fa-bullseye"></i>
+                    <span id="goal-badge-text">Objectif : Équilibre &amp; forme</span>
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+            </div>
 
 
             <!-- KPI CARDS -->
@@ -350,7 +371,7 @@
                         <h2>Mes repas</h2>
                     </div>
 
-                    <a href="#" class="text-link">Tout voir <i class="fa-solid fa-arrow-right"></i></a>
+                    <a href="historique.html" class="text-link">Tout voir <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
 
                 <div class="meal-list">
@@ -412,7 +433,7 @@
 
                 </div>
 
-                <a href="#" class="add-meal-button">
+                <a href="scanner.html" class="add-meal-button">
                     <i class="fa-solid fa-plus"></i>
                     Ajouter un repas
                 </a>
@@ -485,7 +506,7 @@
 
                 <div class="challenge-footer">
                     <span><i class="fa-solid fa-gift"></i> + 20 XP</span>
-                    <a href="#">Découvrir <i class="fa-solid fa-arrow-right"></i></a>
+                    <a href="nutrition.html">Découvrir <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
 
             </article>
@@ -507,7 +528,7 @@
                         à comprendre ce qu'il contient.
                     </p>
 
-                    <a href="#" class="scanner-button">
+                    <a href="scanner.html" class="scanner-button">
                         <i class="fa-solid fa-camera"></i>
                         Analyser mon assiette
                     </a>
