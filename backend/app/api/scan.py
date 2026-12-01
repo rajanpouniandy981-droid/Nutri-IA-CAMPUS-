@@ -1,13 +1,13 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from backend.app.models.schemas import ScanResponse
-from backend.app.services.gemini_service import analyze_tray_with_mascot
+from backend.app.services.claude_service import analyze_tray_with_mascot
 
 router = APIRouter()
 
 @router.post("/scan", response_model=ScanResponse)
 async def scan_meal(image: UploadFile = File(...)):
     """
-    Reçoit la photo du plateau CROUS, l'envoie à Gemini
+    Reçoit la photo du plateau CROUS, l'envoie à Claude
     et renvoie la réponse vivante de la mascotte !
     """
     # 1. Vérification du type de fichier
@@ -22,7 +22,7 @@ async def scan_meal(image: UploadFile = File(...)):
     if len(image_bytes) == 0:
         raise HTTPException(status_code=400, detail="L'image reçue est vide.")
 
-    # 3. Appel de notre expert Gemini
+    # 3. Appel de notre expert Claude
     try:
         result = await analyze_tray_with_mascot(
             image_bytes=image_bytes, 
@@ -33,5 +33,5 @@ async def scan_meal(image: UploadFile = File(...)):
     except Exception as e:
         raise HTTPException(
             status_code=500, 
-            detail=f"Erreur lors de l'analyse avec Gemini : {str(e)}"
+            detail=f"Erreur lors de l'analyse avec Claude : {str(e)}"
         )
