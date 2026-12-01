@@ -38,6 +38,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const file = event.target.files[0];
         if (!file) return;
 
+        // Aperçu local de la photo (affiché à côté du résultat)
+        const photoUrl = URL.createObjectURL(file);
+
         // Affiche la pop-up de chargement avec la mascotte
         showModalLoading();
 
@@ -58,10 +61,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const data = await response.json();
-            console.log("Données reçues de Gemini :", data);
+            console.log("Données reçues de Claude :", data);
 
             // Affichage du résultat avec la mascotte tortue
-            showModalResult(data);
+            showModalResult(data, photoUrl);
             updateDashboard(data);
 
         } catch (error) {
@@ -120,7 +123,7 @@ function showModalLoading() {
     overlay.classList.add("active");
 }
 
-function showModalResult(data) {
+function showModalResult(data, photoUrl) {
     const overlay = getOrCreateModal();
     const content = document.getElementById("modal-content-area");
 
@@ -129,31 +132,31 @@ function showModalResult(data) {
         .join("");
 
     content.innerHTML = `
+        <!-- Photo du plateau + résumé (nom, calories, verdict) -->
+        <div class="scan-summary">
+            ${photoUrl ? `<img class="scan-photo" src="${photoUrl}" alt="Photo de ton plateau">` : ""}
+            <div class="scan-summary-info">
+                <h3 class="meal-title-display">${data.meal_title || "Plateau CROUS"}</h3>
+                <div class="result-kpi-item">
+                    <span class="kpi-title">🔥 Énergie estimée</span>
+                    <strong>${data.estimated_calories ? data.estimated_calories + " kcal" : "Non estimé"}</strong>
+                </div>
+                <div class="result-kpi-item">
+                    <span class="kpi-title">⚖️ Verdict express</span>
+                    <strong>${data.quick_verdict || "Équilibré"}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mascotte + bulle de dialogue -->
         <div class="mascot-result-header">
             <div class="turtle-avatar-circle">
                 <img src="Tortue marine souriante en train de saluer.png" alt="Mascotte Tortue" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2977/2977815.png'">
             </div>
-            <div>
-                <span class="mascot-badge">NUTRI-POTE DIT :</span>
-                <h3 class="meal-title-display">${data.meal_title || "Plateau CROUS"}</h3>
-            </div>
+            <span class="mascot-badge">NUTRI-POTE DIT :</span>
         </div>
-
-        <!-- Bulle de dialogue de la mascotte -->
         <div class="mascot-speech-bubble">
             <p>"${data.mascot_message || "Bon appétit !"}"</p>
-        </div>
-
-        <!-- Verdict & Calories -->
-        <div class="result-kpis-row">
-            <div class="result-kpi-item">
-                <span class="kpi-title">🔥 Énergie estimée</span>
-                <strong>${data.estimated_calories ? data.estimated_calories + " kcal" : "Non estimé"}</strong>
-            </div>
-            <div class="result-kpi-item">
-                <span class="kpi-title">⚖️ Verdict express</span>
-                <strong>${data.quick_verdict || "Équilibré"}</strong>
-            </div>
         </div>
 
         <!-- Liste des aliments reconnus -->

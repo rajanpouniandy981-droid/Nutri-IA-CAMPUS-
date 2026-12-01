@@ -1989,3 +1989,39 @@ a {
     border-radius: 8px;
     margin: 12px 0 16px;
 }
+
+
+/* PHOTO DU PLATEAU A COTE DU RESULTAT */
+.scan-summary {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    gap: 14px;
+    align-items: start;
+    margin-bottom: 18px;
+}
+
+.scan-photo {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 1px solid #e3ece6;
+    box-shadow: 0 6px 16px rgba(12, 56, 46, 0.12);
+}
+
+.scan-summary-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.scan-summary-info .meal-title-display {
+    margin: 0;
+}
+
+@media (max-width: 380px) {
+    .scan-summary {
+        grid-template-columns: 1fr;
+    }
+}
