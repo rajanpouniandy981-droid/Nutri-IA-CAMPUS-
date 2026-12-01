@@ -127,7 +127,7 @@
                         Scanner mon repas
                     </a>
 
-                    <a href="#" class="secondary-button">
+                    <a href="#" id="btn-progress" class="secondary-button">
                         <i class="fa-solid fa-chart-line"></i>
                         Voir mes progrès
                     </a>
@@ -152,21 +152,19 @@
 
 
         <!-- DAILY OVERVIEW -->
-        <section class="section-block">
+        <div class="section-heading">
+    <div>
+        <span class="eyebrow">TON BILAN DU JOUR</span>
+        <h2>Vue d'ensemble</h2>
+        <p>Voici où tu en es aujourd'hui.</p>
+    </div>
 
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">TON BILAN DU JOUR</span>
-                    <h2>Vue d'ensemble</h2>
-                    <p>Voici où tu en es aujourd'hui.</p>
-                </div>
-
-                <button class="date-button">
-                    <i class="fa-regular fa-calendar"></i>
-                    Aujourd'hui
-                    <i class="fa-solid fa-chevron-down"></i>
-                </button>
-            </div>
+    <button id="current-goal-badge" class="date-button" type="button">
+        <i class="fa-solid fa-bullseye"></i>
+        <span id="goal-badge-text">Objectif : Équilibre &amp; forme</span>
+        <i class="fa-solid fa-pen"></i>
+    </button>
+    </div>
 
 
             <!-- KPI CARDS -->
