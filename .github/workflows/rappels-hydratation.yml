@@ -1,0 +1,24 @@
+# Déclenche les rappels d'hydratation toutes les 30 minutes.
+# GitHub Actions sert d'horloge gratuite : il appelle le backend Render, qui
+# décide pour chaque étudiant s'il faut envoyer une notification.
+# À configurer dans GitHub > Settings > Secrets and variables > Actions :
+#   - CRON_SECRET : la même valeur que dans les variables d'environnement Render
+name: Rappels hydratation
+
+on:
+  schedule:
+    - cron: "*/30 4-17 * * *"   # 8h-21h heure de La Réunion (UTC+4)
+  workflow_dispatch:            # bouton "Run workflow" pour tester à la main
+
+jobs:
+  rappels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appeler le backend
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          # Le premier appel peut réveiller le serveur Render gratuit (jusqu'à ~1 min)
+          curl --fail --silent --show-error --max-time 120 --retry 2 \
+            -X POST -H "X-Cron-Secret: $CRON_SECRET" \
+            https://nutri-ia-campus.onrender.com/api/push/rappels

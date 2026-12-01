@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ma journée — Nutri'IA</title>
+    <meta name="theme-color" content="#173F32">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icones/icone-192.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/espace.css">
+</head>
+
+<body class="page-espace">
+
+<header class="entete-espace">
+    <div class="barre">
+        <a class="marque" href="index.html"><i class="fa-solid fa-leaf"></i> nutri<span class="brand-highlight">ia.</span></a>
+        <nav class="nav-espace" aria-label="Navigation">
+            <a href="index.html"><i class="fa-solid fa-house"></i><span>Accueil</span></a>
+            <a href="activite.html" class="actif" aria-current="page"><i class="fa-solid fa-person-running"></i><span>Ma journée</span></a>
+            <a href="profil.html"><i class="fa-solid fa-user"></i><span>Mon profil</span></a>
+        </nav>
+    </div>
+</header>
+
+<div id="ecran-session" class="ecran-session"></div>
+
+<main id="contenu" class="conteneur" hidden>
+    <h1 class="titre-page">Ma journée</h1>
+    <p class="sous-titre" id="date-du-jour"></p>
+
+    <div class="grille">
+
+        <!-- HYDRATATION -->
+        <section class="carte">
+            <h2><i class="fa-solid fa-glass-water"></i> Hydratation</h2>
+            <div class="eau-chiffres">
+                <strong id="eau-bue">0,0 L</strong>
+                <span class="discret">sur <span id="eau-besoin">2,0 L</span> conseillés</span>
+            </div>
+            <div class="jauge-eau" role="progressbar" aria-label="Eau bue aujourd'hui" aria-valuemin="0" aria-valuemax="100">
+                <div id="jauge-eau" style="width: 0%"></div>
+            </div>
+            <p class="discret petit" id="eau-detail"></p>
+            <div class="actions-ligne">
+                <button class="bouton-secondaire" data-eau="250"><i class="fa-solid fa-glass-water"></i> Verre 25 cL</button>
+                <button class="bouton-secondaire" data-eau="500"><i class="fa-solid fa-bottle-water"></i> Bouteille 50 cL</button>
+                <button class="bouton-lien" id="annuler-eau">Annuler le dernier</button>
+            </div>
+        </section>
+
+        <!-- RÉSUMÉ DU JOUR -->
+        <section class="carte">
+            <h2><i class="fa-solid fa-fire"></i> Aujourd'hui</h2>
+            <div class="chiffres" id="chiffres-jour"></div>
+            <p class="discret petit" id="note-calories"></p>
+        </section>
+
+        <!-- SUIVI GPS -->
+        <section class="carte">
+            <h2><i class="fa-solid fa-location-dot"></i> Suivre une sortie (GPS)</h2>
+            <form class="formulaire" onsubmit="return false">
+                <label>Activité
+                    <select id="gps-type"></select>
+                </label>
+            </form>
+            <div class="gps-compteurs">
+                <div><strong id="gps-temps">00:00</strong><span>Durée</span></div>
+                <div><strong id="gps-distance">0,00</strong><span>km</span></div>
+                <div><strong id="gps-vitesse">0,0</strong><span>km/h moy.</span></div>
+            </div>
+            <p class="statut-gps" id="gps-statut">Garde l'écran allumé pendant la sortie : le navigateur coupe le GPS quand l'écran s'éteint.</p>
+            <p class="erreur" id="gps-erreur" role="alert"></p>
+            <div class="actions-ligne">
+                <button class="bouton-principal" id="gps-demarrer"><i class="fa-solid fa-play"></i> Démarrer</button>
+                <button class="bouton-secondaire" id="gps-pause" hidden><i class="fa-solid fa-pause"></i> Pause</button>
+                <button class="bouton-danger" id="gps-terminer" hidden><i class="fa-solid fa-flag-checkered"></i> Terminer</button>
+            </div>
+        </section>
+
+        <!-- AJOUT MANUEL -->
+        <section class="carte">
+            <h2><i class="fa-solid fa-plus"></i> Ajouter une activité</h2>
+            <form class="formulaire" id="form-activite">
+                <label>Activité
+                    <select name="type" required></select>
+                </label>
+                <div class="ligne-champs">
+                    <label>Début
+                        <input type="datetime-local" name="debut" required>
+                    </label>
+                    <label>Durée (min)
+                        <input type="number" name="duree_min" min="1" max="1440" required inputmode="numeric">
+                    </label>
+                </div>
+                <div class="ligne-champs">
+                    <label data-champ="distance">Distance (km)
+                        <input type="number" name="distance_km" min="0" max="500" step="0.01" inputmode="decimal">
+                    </label>
+                    <label data-champ="denivele">Dénivelé + (m)
+                        <input type="number" name="denivele_m" min="0" max="10000" inputmode="numeric">
+                    </label>
+                </div>
+                <label>Intensité
+                    <select name="intensite" required>
+                        <option value="legere">Légère : je peux discuter facilement</option>
+                        <option value="moderee" selected>Modérée : je parle mais je suis essoufflé·e</option>
+                        <option value="intense">Intense : difficile de parler</option>
+                    </select>
+                </label>
+                <input type="hidden" name="source" value="manuel">
+                <p class="discret petit" id="apercu-activite"></p>
+                <p class="erreur" id="erreur-activite" role="alert"></p>
+                <p class="succes" id="succes-activite"></p>
+                <button class="bouton-principal" type="submit">Enregistrer l'activité</button>
+            </form>
+        </section>
+
+        <!-- HISTORIQUE -->
+        <section class="carte pleine">
+            <h2><i class="fa-solid fa-chart-column"></i> Historique</h2>
+            <div class="onglets" role="tablist" id="onglets-periode">
+                <button class="onglet actif" data-periode="jour">Jour</button>
+                <button class="onglet" data-periode="semaine">Semaine</button>
+                <button class="onglet" data-periode="mois">Mois</button>
+            </div>
+            <div class="navigation-periode">
+                <button id="periode-precedente" aria-label="Période précédente"><i class="fa-solid fa-chevron-left"></i></button>
+                <strong id="libelle-periode"></strong>
+                <button id="periode-suivante" aria-label="Période suivante"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div class="chiffres" id="chiffres-periode"></div>
+            <div class="zone-graphique" id="zone-graphique" hidden>
+                <canvas id="graphique" aria-label="Graphique de l'activité sur la période"></canvas>
+            </div>
+            <h3 class="petit discret">Activités de la période</h3>
+            <ul class="liste" id="liste-activites"></ul>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section class="carte pleine">
+            <h2><i class="fa-regular fa-bell"></i> Rappels d'hydratation</h2>
+            <div id="carte-push"></div>
+        </section>
+
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sante.js"></script>
+<script src="js/session.js"></script>
+<script src="js/push.js"></script>
+<script src="js/activite.js"></script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+/* ==========================================
+   PAGES "ESPACE" : Ma journée, Mon profil, Confidentialité
+   Réutilise les couleurs définies dans style.css (:root)
+   ========================================== */
+
+/* L'attribut hidden doit toujours gagner sur les display: flex / grid ci-dessous */
+[hidden] { display: none !important; }
+
+.page-espace {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+}
+
+/* ---------- En-tête et navigation ---------- */
+.entete-espace {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+}
+
+.entete-espace .barre {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.marque {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--deep-green);
+    text-decoration: none;
+}
+
+.marque i { color: var(--jade-dark); }
+.marque .brand-highlight { color: var(--jade-dark); }
+
+.nav-espace {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+}
+
+.nav-espace a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nav-espace a:hover { background: var(--cream); color: var(--deep-green); }
+.nav-espace a.actif { background: var(--jade); color: var(--deep-green); }
+
+/* ---------- Mise en page ---------- */
+.conteneur {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+}
+
+.titre-page {
+    font-family: 'Manrope', sans-serif;
+    font-size: 28px;
+    color: var(--deep-green);
+    margin: 4px 0 4px;
+}
+
+.sous-titre { color: var(--muted); margin: 0 0 20px; }
+
+.grille {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.grille .pleine { grid-column: 1 / -1; }
+
+.carte {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    min-width: 0;
+}
+
+.carte h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 18px;
+    color: var(--deep-green);
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.carte h2 i { color: var(--jade-dark); }
+
+.discret { color: var(--muted); }
+.petit { font-size: 13px; }
+
+/* ---------- Chiffres clés ---------- */
+.chiffres {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.chiffre {
+    background: var(--cream);
+    border-radius: 16px;
+    padding: 14px;
+    min-width: 0;
+}
+
+.chiffre span { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+.chiffre strong { display: block; font-size: 22px; color: var(--deep-green); margin-top: 4px; }
+
+/* ---------- Hydratation ---------- */
+.jauge-eau {
+    height: 14px;
+    background: #E6F0F4;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.jauge-eau div {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), #5FA4C4);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+}
+
+.eau-chiffres { display: flex; align-items: baseline; gap: 8px; }
+.eau-chiffres strong { font-size: 32px; color: var(--deep-green); }
+
+/* ---------- Formulaires ---------- */
+.formulaire { display: flex; flex-direction: column; gap: 12px; }
+
+.formulaire label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.formulaire input,
+.formulaire select {
+    font: inherit;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.formulaire input:focus,
+.formulaire select:focus {
+    outline: 2px solid var(--jade-dark);
+    outline-offset: 1px;
+}
+
+.ligne-champs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.case {
+    flex-direction: row !important;
+    align-items: flex-start;
+    gap: 10px !important;
+    font-weight: 400 !important;
+    line-height: 1.45;
+}
+
+.case input { width: 20px !important; height: 20px; flex-shrink: 0; margin-top: 2px; accent-color: var(--jade-dark); }
+
+.interrupteur {
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.interrupteur input { width: 22px !important; height: 22px; accent-color: var(--jade-dark); }
+
+/* ---------- Boutons ---------- */
+.bouton-principal,
+.bouton-secondaire,
+.bouton-danger {
+    font: inherit;
+    font-weight: 700;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.bouton-principal { background: var(--deep-green); color: #fff; }
+.bouton-principal:hover { background: var(--deep-green-soft); }
+.bouton-secondaire { background: var(--cream); color: var(--deep-green); }
+.bouton-secondaire:hover { background: var(--jade); }
+.bouton-danger { background: #FBE9E6; color: #A23B2C; }
+.bouton-danger:hover { background: #F5D3CD; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.bouton-lien {
+    background: none;
+    border: none;
+    color: var(--muted);
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+}
+
+.actions-ligne { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.erreur { color: #A23B2C; font-size: 14px; margin: 0; min-height: 0; }
+.erreur:empty { display: none; }
+.succes { color: var(--jade-dark); font-size: 14px; margin: 0; }
+.succes:empty { display: none; }
+
+/* ---------- Onglets / segments ---------- */
+.onglets {
+    display: flex;
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 4px;
+    gap: 4px;
+}
+
+.onglet {
+    flex: 1;
+    font: inherit;
+    font-weight: 700;
+    border: none;
+    background: none;
+    padding: 9px 10px;
+    border-radius: 10px;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.onglet.actif { background: var(--white); color: var(--deep-green); box-shadow: var(--shadow); }
+
+.navigation-periode {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 14px 0;
+    gap: 8px;
+}
+
+.navigation-periode strong { text-align: center; color: var(--deep-green); }
+
+.navigation-periode button {
+    border: 1px solid var(--border);
+    background: var(--white);
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    cursor: pointer;
+    color: var(--deep-green);
+    flex-shrink: 0;
+}
+
+/* ---------- Listes ---------- */
+.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.liste li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.liste .icone-ronde {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--jade);
+    color: var(--deep-green);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.liste .infos { flex: 1; min-width: 0; }
+.liste .infos strong { display: block; }
+.liste .infos span { color: var(--muted); font-size: 13px; }
+
+.supprimer {
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 10px;
+}
+
+.supprimer:hover { color: #A23B2C; background: #FBE9E6; }
+
+.vide { color: var(--muted); text-align: center; padding: 18px; }
+
+/* ---------- Suivi GPS ---------- */
+.gps-compteurs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+    text-align: center;
+}
+
+.gps-compteurs strong { display: block; font-size: 24px; color: var(--deep-green); font-variant-numeric: tabular-nums; }
+.gps-compteurs span { font-size: 12px; color: var(--muted); }
+
+.statut-gps { font-size: 13px; color: var(--muted); }
+.statut-gps.enregistre::before { content: "● "; color: #D9534F; }
+
+/* ---------- Graphiques ---------- */
+.zone-graphique { position: relative; height: 240px; margin-top: 8px; }
+
+/* ---------- IMC ---------- */
+.imc-valeur { font-size: 36px; font-weight: 800; color: var(--deep-green); }
+.note-bienveillante {
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 10px;
+}
+
+/* ---------- Écran de connexion / consentement ---------- */
+.ecran-session {
+    min-height: calc(100vh - 70px);
+    display: grid;
+    place-items: center;
+    padding: 20px 16px;
+}
+
+.carte-session {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-hover);
+    padding: 28px 22px;
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-sizing: border-box;
+}
+
+.carte-session.large { max-width: 560px; }
+.carte-session h1 { font-family: 'Manrope', sans-serif; color: var(--deep-green); margin: 0; font-size: 24px; }
+.carte-session p { margin: 0; }
+.mascotte-session { width: 110px; align-self: center; }
+
+/* ---------- Page confidentialité ---------- */
+.texte-legal { max-width: 760px; line-height: 1.65; }
+.texte-legal h2 { font-family: 'Manrope', sans-serif; color: var(--deep-green); margin-top: 28px; }
+.texte-legal table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+.texte-legal th, .texte-legal td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+.texte-legal th { background: var(--cream); }
+.encadre { background: var(--cream); border-radius: 14px; padding: 14px 16px; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 760px) {
+    .grille { grid-template-columns: 1fr; }
+    .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav-espace a span { display: none; }
+    .nav-espace a { padding: 10px; font-size: 16px; }
+    .titre-page { font-size: 24px; }
+}
+
+@media (max-width: 380px) {
+    .ligne-champs { grid-template-columns: 1fr; }
+}

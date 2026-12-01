@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.api.scan import router as scan_router
+from backend.app.api.notifications import router as notifications_router
 
 app = FastAPI(
     title="Nutr'IA Campus API",
@@ -19,6 +20,7 @@ app.add_middleware(
 
 # On enregistre notre routeur avec le préfixe /api
 app.include_router(scan_router, prefix="/api", tags=["Analyse Plateau"])
+app.include_router(notifications_router, prefix="/api", tags=["Hydratation et compte"])
 
 @app.get("/")
 def home():

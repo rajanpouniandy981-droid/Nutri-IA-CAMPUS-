@@ -1,0 +1,170 @@
+// ==========================================
+// SESSION : connexion Supabase + consentement RGPD
+// ==========================================
+// Utilisation dans une page :
+//   const { utilisateur, profil } = await Session.demarrer();
+// Si la personne n'est pas connectée ou n'a pas encore donné son consentement,
+// on affiche l'écran correspondant et la promesse attend.
+
+window.Session = (() => {
+    const cfg = window.NUTRI_CONFIG;
+    const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    const esc = Format.texte;
+
+    function ecran() {
+        return document.getElementById("ecran-session");
+    }
+
+    function afficherContenu(visible) {
+        document.getElementById("contenu").hidden = !visible;
+        ecran().hidden = visible;
+    }
+
+    function formulaireConnexion(resoudre) {
+        afficherContenu(false);
+        ecran().innerHTML = `
+            <div class="carte-session">
+                <img class="mascotte-session" src="Tortue marine souriante en train de saluer.png" alt="">
+                <h1>Ton espace Nutri'IA</h1>
+                <p class="discret">Connecte-toi pour suivre ton hydratation et tes activités.</p>
+                <div class="onglets" role="tablist">
+                    <button type="button" class="onglet actif" data-mode="connexion">Connexion</button>
+                    <button type="button" class="onglet" data-mode="inscription">Créer un compte</button>
+                </div>
+                <form id="form-session" class="formulaire">
+                    <label>Adresse e-mail
+                        <input type="email" name="email" required autocomplete="email">
+                    </label>
+                    <label>Mot de passe
+                        <input type="password" name="mdp" required minlength="8" autocomplete="current-password">
+                    </label>
+                    <p class="erreur" id="erreur-session" role="alert"></p>
+                    <button class="bouton-principal" type="submit">Se connecter</button>
+                </form>
+                <p class="discret petit">
+                    <a href="confidentialite.html">Comment tes données sont protégées</a>
+                </p>
+            </div>`;
+
+        let mode = "connexion";
+        const form = document.getElementById("form-session");
+        const erreur = document.getElementById("erreur-session");
+        ecran().querySelectorAll(".onglet").forEach(btn => btn.addEventListener("click", () => {
+            mode = btn.dataset.mode;
+            ecran().querySelectorAll(".onglet").forEach(b => b.classList.toggle("actif", b === btn));
+            form.querySelector("button").textContent = mode === "connexion" ? "Se connecter" : "Créer mon compte";
+            form.mdp.autocomplete = mode === "connexion" ? "current-password" : "new-password";
+            erreur.textContent = "";
+        }));
+
+        form.addEventListener("submit", async e => {
+            e.preventDefault();
+            erreur.textContent = "";
+            const email = form.email.value.trim(), password = form.mdp.value;
+            const { data, error } = mode === "connexion"
+                ? await sb.auth.signInWithPassword({ email, password })
+                : await sb.auth.signUp({ email, password });
+            if (error) {
+                erreur.textContent = traduireErreur(error.message);
+                return;
+            }
+            if (!data.session) {
+                erreur.textContent = "Compte créé ! Clique sur le lien reçu par e-mail pour l'activer, puis connecte-toi.";
+                return;
+            }
+            resoudre(await verifierProfil(data.session.user));
+        });
+    }
+
+    function traduireErreur(msg) {
+        if (/invalid login/i.test(msg)) return "E-mail ou mot de passe incorrect.";
+        if (/already registered/i.test(msg)) return "Un compte existe déjà avec cet e-mail.";
+        if (/password/i.test(msg)) return "Le mot de passe doit faire au moins 8 caractères.";
+        if (/email not confirmed/i.test(msg)) return "Confirme d'abord ton e-mail avec le lien reçu.";
+        return "Erreur : " + msg;
+    }
+
+    // Consentement explicite : RGPD art. 7 (libre, éclairé, prouvable) et art. 9 (santé)
+    function formulaireConsentement(utilisateur, resoudre, profilExistant) {
+        afficherContenu(false);
+        ecran().innerHTML = `
+            <div class="carte-session large">
+                <h1>Avant de commencer</h1>
+                <p>Nutri'IA enregistre des informations sur toi. Tu choisis ce que tu acceptes :</p>
+                <form id="form-consentement" class="formulaire">
+                    <label class="case">
+                        <input type="checkbox" name="general" required>
+                        <span><strong>Obligatoire.</strong> J'accepte que Nutri'IA enregistre mon compte, mes activités sportives
+                        et l'eau que je bois pour me faire des conseils, comme expliqué dans la
+                        <a href="confidentialite.html" target="_blank">politique de confidentialité</a>.</span>
+                    </label>
+                    <label class="case">
+                        <input type="checkbox" name="age" required>
+                        <span><strong>Obligatoire.</strong> J'ai 15 ans ou plus.</span>
+                    </label>
+                    <label class="case">
+                        <input type="checkbox" name="sante">
+                        <span><strong>Facultatif.</strong> J'accepte que mon <strong>poids</strong>, ma <strong>taille</strong>
+                        et mon <strong>IMC</strong> (données de santé) soient enregistrés pour personnaliser l'eau
+                        conseillée et estimer les calories. Sans cet accord, l'appli marche avec des valeurs moyennes.</span>
+                    </label>
+                    <p class="discret petit">Tu peux changer d'avis à tout moment dans « Mon profil », où tu peux aussi
+                    exporter ou supprimer toutes tes données.</p>
+                    <p class="erreur" id="erreur-consentement" role="alert"></p>
+                    <button class="bouton-principal" type="submit">Continuer</button>
+                    <button class="bouton-lien" type="button" id="refuser">Je refuse et je me déconnecte</button>
+                </form>
+            </div>`;
+
+        document.getElementById("refuser").addEventListener("click", deconnexion);
+        document.getElementById("form-consentement").addEventListener("submit", async e => {
+            e.preventDefault();
+            const form = e.target;
+            const maintenant = new Date().toISOString();
+            const ligne = {
+                user_id: utilisateur.id,
+                consentement_version: cfg.VERSION_CONSENTEMENT,
+                consentement_at: maintenant,
+                consentement_sante_at: form.sante.checked ? maintenant : null,
+            };
+            const { data, error } = await sb.from("profils").upsert(ligne).select().single();
+            if (error) {
+                document.getElementById("erreur-consentement").textContent = "Erreur : " + error.message;
+                return;
+            }
+            // Retrait du consentement santé lors d'une nouvelle version : on efface les pesées
+            if (!form.sante.checked && profilExistant?.consentement_sante_at) {
+                await sb.from("pesees").delete().eq("user_id", utilisateur.id);
+            }
+            afficherContenu(true);
+            resoudre({ utilisateur, profil: data });
+        });
+    }
+
+    async function verifierProfil(utilisateur) {
+        const { data: profil } = await sb.from("profils").select("*").eq("user_id", utilisateur.id).maybeSingle();
+        if (profil && profil.consentement_version === cfg.VERSION_CONSENTEMENT) {
+            afficherContenu(true);
+            return { utilisateur, profil };
+        }
+        return new Promise(resoudre => formulaireConsentement(utilisateur, resoudre, profil));
+    }
+
+    async function demarrer() {
+        const { data } = await sb.auth.getSession();
+        if (data.session) return verifierProfil(data.session.user);
+        return new Promise(resoudre => formulaireConnexion(resoudre));
+    }
+
+    async function jeton() {
+        const { data } = await sb.auth.getSession();
+        return data.session?.access_token;
+    }
+
+    async function deconnexion() {
+        await sb.auth.signOut();
+        location.reload();
+    }
+
+    return { sb, demarrer, jeton, deconnexion, esc };
+})();

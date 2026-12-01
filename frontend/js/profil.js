@@ -1,0 +1,280 @@
+// ==========================================
+// PAGE « MON PROFIL » : infos, santé, notifications, droits RGPD
+// ==========================================
+
+(async () => {
+    let { utilisateur, profil } = await Session.demarrer();
+    const sb = Session.sb;
+    const esc = Format.texte;
+    const $ = id => document.getElementById(id);
+    let pesees = [];
+    let graphique = null;
+
+    $("email-compte").textContent = `Connecté·e avec ${utilisateur.email}`;
+
+    async function majProfil(champs) {
+        const { data, error } = await sb.from("profils").update(champs).eq("user_id", utilisateur.id).select().single();
+        if (error) throw error;
+        profil = data;
+        return data;
+    }
+
+    // ---------- Informations ----------
+    const formInfos = $("form-infos");
+    function remplirInfos() {
+        formInfos.prenom.value = profil.prenom || "";
+        formInfos.date_naissance.value = profil.date_naissance || "";
+        formInfos.date_naissance.max = new Date().toISOString().slice(0, 10);
+        formInfos.sexe.value = profil.sexe || "non_precise";
+        formInfos.niveau_activite.value = profil.niveau_activite || "leger";
+    }
+
+    formInfos.addEventListener("submit", async e => {
+        e.preventDefault();
+        $("erreur-infos").textContent = $("succes-infos").textContent = "";
+        try {
+            await majProfil({
+                prenom: formInfos.prenom.value.trim() || null,
+                date_naissance: formInfos.date_naissance.value || null,
+                sexe: formInfos.sexe.value,
+                niveau_activite: formInfos.niveau_activite.value,
+            });
+            $("succes-infos").textContent = "C'est enregistré !";
+        } catch (err) {
+            $("erreur-infos").textContent = "Erreur : " + err.message;
+        }
+    });
+
+    // ---------- Santé ----------
+    async function chargerPesees() {
+        const { data } = await sb.from("pesees").select("*").order("mesure_le", { ascending: true });
+        pesees = data || [];
+    }
+
+    function dernierPoids() {
+        return pesees.length ? Number(pesees[pesees.length - 1].poids_kg) : null;
+    }
+
+    function afficherSante() {
+        const zone = $("sante-contenu");
+        $("ligne-retrait-sante").hidden = !profil.consentement_sante_at;
+
+        if (!profil.consentement_sante_at) {
+            $("carte-poids").hidden = true;
+            zone.innerHTML = `
+                <p>Pour enregistrer ton <strong>poids</strong> et ta <strong>taille</strong> et calculer ton <strong>IMC</strong>,
+                ton accord est nécessaire : ce sont des données de santé.</p>
+                <p class="discret petit">Elles servent uniquement à personnaliser la quantité d'eau conseillée et à estimer
+                les calories de tes activités. Tu pourras retirer ton accord quand tu veux.</p>
+                <button class="bouton-principal" id="activer-sante">J'accepte, activer le suivi santé</button>`;
+            $("activer-sante").addEventListener("click", async () => {
+                await majProfil({ consentement_sante_at: new Date().toISOString() });
+                afficherTout();
+            });
+            return;
+        }
+
+        const poids = dernierPoids();
+        const valeurImc = Sante.imc(poids, profil.taille_cm);
+        const age = Sante.age(profil.date_naissance);
+        const blocImc = !profil.afficher_imc ? `<p class="discret petit">IMC masqué.</p>`
+            : valeurImc == null ? `<p class="discret petit">Renseigne ta taille et ton poids pour voir ton IMC.</p>`
+            : `
+                <div><span class="discret petit">Mon IMC</span>
+                    <div class="imc-valeur">${valeurImc.toLocaleString("fr-FR")}</div>
+                    <p class="petit">${Sante.repereImc(valeurImc)}${age !== null && age < 18 ? " (pour les moins de 18 ans, ce repère adulte ne s'applique pas)" : ""}.</p>
+                </div>
+                <div class="note-bienveillante">
+                    L'IMC est un repère statistique : il ne tient compte ni des muscles, ni de la morphologie, et il ne dit rien
+                    de ta valeur. Pour toute question sur ton corps ou ton alimentation, tu peux en parler au service de santé
+                    universitaire ou à <a href="https://www.filsantejeunes.com" target="_blank" rel="noopener">Fil Santé Jeunes</a>
+                    (0 800 235 236, gratuit et anonyme).
+                </div>`;
+
+        zone.innerHTML = `
+            <form class="formulaire" id="form-sante">
+                <div class="ligne-champs">
+                    <label>Taille (cm)
+                        <input type="number" name="taille_cm" min="100" max="250" step="0.5" inputmode="decimal" value="${profil.taille_cm ?? ""}">
+                    </label>
+                    <label>Poids du jour (kg)
+                        <input type="number" name="poids_kg" min="25" max="300" step="0.1" inputmode="decimal" placeholder="${poids ?? ""}">
+                    </label>
+                </div>
+                <p class="erreur" id="erreur-sante" role="alert"></p>
+                <p class="succes" id="succes-sante"></p>
+                <button class="bouton-principal" type="submit">Enregistrer</button>
+            </form>
+            <div class="chiffres" style="grid-template-columns: 1fr 1fr; margin: 14px 0">
+                <div class="chiffre"><span>⚖️ Dernier poids</span><strong>${poids ? Format.nombre(poids) + " kg" : "—"}</strong></div>
+                <div class="chiffre"><span>💧 Eau conseillée / jour</span><strong>${Format.litres(Sante.besoinEauMl(poids, []))}</strong></div>
+            </div>
+            ${blocImc}
+            <form class="formulaire" style="margin-top: 12px">
+                <label class="interrupteur"><span>Afficher mon IMC</span>
+                    <input type="checkbox" id="afficher-imc" ${profil.afficher_imc ? "checked" : ""}>
+                </label>
+            </form>`;
+
+        $("afficher-imc").addEventListener("change", async e => {
+            await majProfil({ afficher_imc: e.target.checked });
+            afficherSante();
+        });
+
+        $("form-sante").addEventListener("submit", async e => {
+            e.preventDefault();
+            const f = e.target;
+            $("erreur-sante").textContent = $("succes-sante").textContent = "";
+            try {
+                const taille = f.taille_cm.value ? Number(f.taille_cm.value) : null;
+                if (taille !== Number(profil.taille_cm ?? null)) await majProfil({ taille_cm: taille });
+                if (f.poids_kg.value) {
+                    const { error } = await sb.from("pesees").insert({ poids_kg: Number(f.poids_kg.value) });
+                    if (error) throw error;
+                    await chargerPesees();
+                }
+                afficherTout();
+                $("succes-sante").textContent = "C'est enregistré !";
+            } catch (err) {
+                $("erreur-sante").textContent = "Erreur : " + err.message;
+            }
+        });
+
+        afficherCourbe();
+    }
+
+    function afficherCourbe() {
+        $("carte-poids").hidden = pesees.length === 0;
+        if (!pesees.length) return;
+
+        const liste = [...pesees].reverse();
+        $("liste-pesees").innerHTML = liste.map(p => `
+            <li>
+                <div class="icone-ronde"><i class="fa-solid fa-weight-scale"></i></div>
+                <div class="infos"><strong>${Format.nombre(Number(p.poids_kg))} kg</strong>
+                    <span>${esc(new Date(p.mesure_le).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" }))}</span></div>
+                <button class="supprimer" data-pesee="${p.id}" aria-label="Supprimer cette pesée"><i class="fa-solid fa-trash"></i></button>
+            </li>`).join("");
+        $("liste-pesees").querySelectorAll("[data-pesee]").forEach(btn => btn.addEventListener("click", async () => {
+            if (!confirm("Supprimer cette pesée ?")) return;
+            await sb.from("pesees").delete().eq("id", Number(btn.dataset.pesee));
+            await chargerPesees();
+            afficherTout();
+        }));
+
+        if (typeof Chart === "undefined") return;
+        if (graphique) graphique.destroy();
+        graphique = new Chart($("graphique-poids"), {
+            type: "line",
+            data: {
+                labels: pesees.map(p => new Date(p.mesure_le).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })),
+                datasets: [{
+                    label: "Poids (kg)",
+                    data: pesees.map(p => Number(p.poids_kg)),
+                    borderColor: "#4D9477",
+                    backgroundColor: "rgba(77, 148, 119, 0.12)",
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 4,
+                }],
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { grid: { display: false } } },
+            },
+        });
+    }
+
+    // ---------- Notifications ----------
+    $("notifications-actives").addEventListener("change", async e => {
+        await majProfil({ notifications_actives: e.target.checked });
+    });
+
+    // ---------- Droits RGPD ----------
+    function afficherConsentement() {
+        const date = d => new Date(d).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+        $("info-consentement").innerHTML = `Accord donné le ${esc(date(profil.consentement_at))}
+            (version ${esc(profil.consentement_version)}).
+            ${profil.consentement_sante_at ? `Accord santé donné le ${esc(date(profil.consentement_sante_at))}.` : "Pas d'accord santé."}`;
+    }
+
+    function message(texte, erreur = false) {
+        $("erreur-droits").textContent = erreur ? texte : "";
+        $("succes-droits").textContent = erreur ? "" : texte;
+    }
+
+    $("exporter").addEventListener("click", async () => {
+        const tables = ["profils", "pesees", "activites", "eau", "push_abonnements"];
+        const resultats = await Promise.all(tables.map(t => sb.from(t).select("*")));
+        const erreur = resultats.find(r => r.error);
+        if (erreur) return message("Erreur : " + erreur.error.message, true);
+        const exportJson = {
+            exporte_le: new Date().toISOString(),
+            compte: { id: utilisateur.id, email: utilisateur.email, cree_le: utilisateur.created_at },
+            ...Object.fromEntries(tables.map((t, i) => [t, resultats[i].data])),
+        };
+        const lien = document.createElement("a");
+        lien.href = URL.createObjectURL(new Blob([JSON.stringify(exportJson, null, 2)], { type: "application/json" }));
+        lien.download = `mes-donnees-nutri-ia-${new Date().toISOString().slice(0, 10)}.json`;
+        lien.click();
+        URL.revokeObjectURL(lien.href);
+        message("Fichier téléchargé.");
+    });
+
+    $("retirer-sante").addEventListener("click", async () => {
+        if (!confirm("Retirer ton accord ? Ton poids, ta taille et ton historique de pesées seront effacés.")) return;
+        try {
+            const { error } = await sb.from("pesees").delete().eq("user_id", utilisateur.id);
+            if (error) throw error;
+            await majProfil({ consentement_sante_at: null, taille_cm: null });
+            pesees = [];
+            afficherTout();
+            message("Accord retiré et données de santé effacées.");
+        } catch (err) {
+            message("Erreur : " + err.message, true);
+        }
+    });
+
+    $("effacer-activite").addEventListener("click", async () => {
+        if (!confirm("Effacer toutes tes activités et ton historique d'eau ? C'est définitif.")) return;
+        const r = await Promise.all([
+            sb.from("activites").delete().eq("user_id", utilisateur.id),
+            sb.from("eau").delete().eq("user_id", utilisateur.id),
+        ]);
+        const erreur = r.find(x => x.error);
+        message(erreur ? "Erreur : " + erreur.error.message : "Activités et historique d'eau effacés.", !!erreur);
+    });
+
+    $("supprimer-compte").addEventListener("click", async () => {
+        const saisie = prompt("Cette action supprime ton compte et TOUTES tes données, sans retour possible.\nÉcris SUPPRIMER pour confirmer :");
+        if (saisie !== "SUPPRIMER") return;
+        try {
+            await Push.desactiver().catch(() => {});
+            const reponse = await fetch(`${NUTRI_CONFIG.API_BASE}/compte`, {
+                method: "DELETE",
+                headers: { Authorization: `Bearer ${await Session.jeton()}` },
+            });
+            if (!reponse.ok) throw new Error((await reponse.json().catch(() => ({}))).detail || `Erreur ${reponse.status}`);
+            await sb.auth.signOut();
+            alert("Ton compte et toutes tes données ont été supprimés. À bientôt !");
+            location.href = "index.html";
+        } catch (err) {
+            message("Erreur : " + err.message, true);
+        }
+    });
+
+    $("deconnexion").addEventListener("click", Session.deconnexion);
+
+    // ---------- Démarrage ----------
+    function afficherTout() {
+        remplirInfos();
+        afficherSante();
+        afficherConsentement();
+        $("notifications-actives").checked = profil.notifications_actives;
+    }
+
+    if (profil.consentement_sante_at) await chargerPesees();
+    afficherTout();
+    Push.brancherCarte($("carte-push"));
+})();

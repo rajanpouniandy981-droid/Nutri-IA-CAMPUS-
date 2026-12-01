@@ -9,6 +9,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <meta name="theme-color" content="#173F32">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icones/icone-192.png">
+
     <link rel="stylesheet" href="assets/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
@@ -41,9 +45,14 @@
                 <span class="new-tag">IA</span>
             </a>
 
-            <a href="#" class="nav-link">
-                <i class="fa-solid fa-calendar-days"></i>
-                <span>Historique</span>
+            <a href="activite.html" class="nav-link">
+                <i class="fa-solid fa-person-running"></i>
+                <span>Ma journée</span>
+            </a>
+
+            <a href="profil.html" class="nav-link">
+                <i class="fa-solid fa-user"></i>
+                <span>Mon profil</span>
             </a>
 
             <a href="#" class="nav-link">
@@ -93,14 +102,14 @@
                     <span class="notification-dot"></span>
                 </button>
 
-                <div class="topbar-profile">
+                <a class="topbar-profile" href="profil.html" style="text-decoration: none; color: inherit;">
                     <div class="avatar small-avatar">S</div>
                     <div>
                         <strong>Bonjour !</strong>
                         <span>Mon profil</span>
                     </div>
                     <i class="fa-solid fa-chevron-down"></i>
-                </div>
+                </a>
             </div>
         </header>
 
@@ -441,7 +450,7 @@
                         <strong>1,2</strong>
                         <span>/ 2 L</span>
                     </div>
-                    <p>Un peu d'eau, un peu de douceur.</p>
+                    <p>Un peu d'eau, un peu de douceur. <a href="activite.html">Suivre mon eau</a></p>
                 </div>
 
                 <div class="water-progress">
@@ -536,7 +545,7 @@
                 <span>Ton équilibre, à ton rythme.</span>
             </div>
 
-            <span class="footer-right">Fait avec soin <i class="fa-solid fa-heart"></i></span>
+            <span class="footer-right"><a href="confidentialite.html" style="color: inherit;">Confidentialité</a> · Fait avec soin <i class="fa-solid fa-heart"></i></span>
         </footer>
 
     </main>

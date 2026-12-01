@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confidentialité — Nutri'IA</title>
+    <meta name="theme-color" content="#173F32">
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/espace.css">
+</head>
+
+<body class="page-espace">
+
+<header class="entete-espace">
+    <div class="barre">
+        <a class="marque" href="index.html"><i class="fa-solid fa-leaf"></i> nutri<span class="brand-highlight">ia.</span></a>
+        <nav class="nav-espace" aria-label="Navigation">
+            <a href="index.html"><i class="fa-solid fa-house"></i><span>Accueil</span></a>
+            <a href="activite.html"><i class="fa-solid fa-person-running"></i><span>Ma journée</span></a>
+            <a href="profil.html"><i class="fa-solid fa-user"></i><span>Mon profil</span></a>
+        </nav>
+    </div>
+</header>
+
+<!--
+    ⚠️ À COMPLÉTER PAR L'ÉQUIPE avant toute mise en ligne publique :
+    les passages entre [crochets] (responsable, contact, hébergeurs choisis).
+    Faire relire ce texte par l'enseignant ou le DPO de l'université.
+-->
+<main class="conteneur texte-legal">
+    <h1 class="titre-page">Confidentialité et mentions légales</h1>
+    <p class="sous-titre">Version du 1er décembre 2026</p>
+
+    <div class="encadre">
+        <strong>En bref.</strong> Tes données servent uniquement à te donner des conseils d'hydratation et à suivre
+        tes activités. Elles ne sont <strong>ni vendues, ni partagées</strong> à des fins publicitaires, et seul·e
+        toi peux les voir. Tu peux les exporter ou tout supprimer à tout moment depuis « Mon profil ».
+    </div>
+
+    <h2>1. Qui est responsable de tes données ?</h2>
+    <p>Nutri'IA Campus est un projet étudiant réalisé dans le cadre d'une SAÉ à [nom de l'établissement].
+    Responsable du traitement : [nom de l'équipe ou de l'établissement], [adresse].
+    Contact pour toute question sur tes données : <a href="mailto:[adresse-de-contact]">[adresse de contact]</a>.</p>
+
+    <h2>2. Quelles données, et pourquoi ?</h2>
+    <table>
+        <thead><tr><th>Données</th><th>À quoi elles servent</th><th>Base légale (RGPD)</th></tr></thead>
+        <tbody>
+            <tr><td>E-mail et mot de passe (chiffré)</td><td>Créer et sécuriser ton compte</td><td>Ton consentement (art. 6.1.a)</td></tr>
+            <tr><td>Prénom ou pseudo, date de naissance, sexe, niveau d'activité (tous facultatifs)</td><td>Personnaliser l'affichage et les conseils</td><td>Ton consentement (art. 6.1.a)</td></tr>
+            <tr><td>Activités sportives (type, durée, distance, dénivelé, intensité, calories estimées)</td><td>Ton historique et le calcul de l'eau à boire</td><td>Ton consentement (art. 6.1.a)</td></tr>
+            <tr><td>Position GPS pendant une sortie</td><td>Mesurer la distance. <strong>Le tracé n'est jamais enregistré</strong> : seuls la distance et la durée sont gardées.</td><td>Ton consentement (art. 6.1.a)</td></tr>
+            <tr><td>Eau bue</td><td>Suivre ton hydratation de la journée</td><td>Ton consentement (art. 6.1.a)</td></tr>
+            <tr><td><strong>Poids, taille, IMC</strong> (données de santé)</td><td>Personnaliser l'eau conseillée, estimer les calories, te prévenir si une baisse de poids rapide suggère une déshydratation</td><td>Ton consentement <strong>explicite et séparé</strong> (art. 9.2.a), facultatif</td></tr>
+            <tr><td>Abonnement aux notifications</td><td>T'envoyer les rappels d'hydratation</td><td>Ton consentement (art. 6.1.a)</td></tr>
+            <tr><td>Photos de plateau</td><td>Analyse du repas par l'IA. <strong>Elles ne sont pas conservées</strong> par Nutri'IA après l'analyse.</td><td>Ton consentement (art. 6.1.a)</td></tr>
+        </tbody>
+    </table>
+    <p>Nutri'IA ne fait <strong>aucun diagnostic médical</strong>. Les conseils sont des repères généraux
+    (EFSA, OMS, Compendium des activités physiques) et ne remplacent pas l'avis d'un professionnel de santé.</p>
+
+    <h2>3. Combien de temps on les garde</h2>
+    <ul>
+        <li>Tant que ton compte existe. Un compte inutilisé pendant <strong>2 ans</strong> est supprimé avec toutes ses données.</li>
+        <li>Si tu retires ton accord santé, ton poids, ta taille et tes pesées sont <strong>effacés immédiatement</strong>.</li>
+        <li>Si tu supprimes ton compte, <strong>tout est effacé immédiatement</strong> et définitivement.</li>
+    </ul>
+
+    <h2>4. Qui peut y accéder ?</h2>
+    <p><strong>Toi seul·e.</strong> La base de données est protégée par des règles qui empêchent tout autre
+    utilisateur de lire tes informations. L'équipe n'y accède que pour la maintenance technique. Nos prestataires
+    techniques (sous-traitants) traitent les données uniquement pour nous :</p>
+    <table>
+        <thead><tr><th>Prestataire</th><th>Rôle</th><th>Lieu</th></tr></thead>
+        <tbody>
+            <tr><td>Supabase</td><td>Base de données et comptes</td><td>[Région choisie, ex. Union européenne (Francfort)]</td></tr>
+            <tr><td>Render</td><td>Serveur de l'application</td><td>[Région choisie]</td></tr>
+            <tr><td>Vercel</td><td>Hébergement du site</td><td>États-Unis / réseau mondial</td></tr>
+            <tr><td>Anthropic (Claude)</td><td>Analyse des photos de plateau</td><td>États-Unis</td></tr>
+            <tr><td>Services de notification du navigateur (Google, Apple, Mozilla)</td><td>Acheminer les notifications</td><td>Variable</td></tr>
+        </tbody>
+    </table>
+    <p>Les transferts hors de l'Union européenne sont encadrés par le cadre de protection des données UE–États-Unis
+    ou par les clauses contractuelles types de la Commission européenne.</p>
+
+    <h2>5. Tes droits</h2>
+    <p>Tu peux à tout moment, directement dans « <a href="profil.html">Mon profil</a> » :</p>
+    <ul>
+        <li><strong>accéder</strong> à tes données et les <strong>récupérer</strong> dans un fichier (droits d'accès et de portabilité, art. 15 et 20) ;</li>
+        <li>les <strong>corriger</strong> (droit de rectification, art. 16) ;</li>
+        <li><strong>retirer ton consentement</strong>, notamment pour les données de santé, sans que ça remette en cause ce qui a été fait avant (art. 7.3) ;</li>
+        <li><strong>refuser les notifications</strong> (droit d'opposition, art. 21) ;</li>
+        <li><strong>tout supprimer</strong> (droit à l'effacement, art. 17).</li>
+    </ul>
+    <p>Pour toute autre demande (limitation, question), écris à <a href="mailto:[adresse-de-contact]">[adresse de contact]</a> :
+    on te répond sous un mois. Si tu estimes que tes droits ne sont pas respectés, tu peux faire une réclamation
+    auprès de la <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">CNIL</a>.</p>
+
+    <h2>6. Sécurité</h2>
+    <ul>
+        <li>Connexions chiffrées (HTTPS) et mots de passe jamais stockés en clair.</li>
+        <li>Chaque utilisateur n'accède qu'à ses propres lignes de la base (sécurité au niveau des lignes).</li>
+        <li>Les clés secrètes restent sur le serveur, jamais dans le site.</li>
+        <li>Pas de publicité, pas de revente, pas de pistage.</li>
+    </ul>
+
+    <h2>7. Cookies et stockage local</h2>
+    <p>Nutri'IA n'utilise <strong>aucun cookie publicitaire ni de mesure d'audience</strong>. Ton navigateur garde
+    seulement ta session de connexion, ce qui est strictement nécessaire au fonctionnement et ne demande pas de
+    consentement (art. 82 de la loi Informatique et Libertés).</p>
+
+    <h2>8. Mineurs</h2>
+    <p>L'inscription est réservée aux personnes de <strong>15 ans ou plus</strong>, âge à partir duquel on peut consentir
+    seul·e au traitement de ses données en France (art. 45 de la loi Informatique et Libertés).</p>
+
+    <h2>9. Mentions légales</h2>
+    <p>Éditeur : [nom de l'équipe], projet pédagogique de [établissement], [adresse].<br>
+    Directeur de la publication : [nom].<br>
+    Hébergement du site : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.<br>
+    Hébergement du serveur : Render Services, Inc., San Francisco, CA, États-Unis.</p>
+
+    <div class="encadre">
+        <strong>Note pour l'équipe.</strong> En France, héberger des données de santé pour le compte de personnes
+        (art. L.1111-8 du Code de la santé publique) demande en principe un hébergeur certifié HDS. Pour la SAÉ, on
+        utilise des <strong>comptes de test</strong>. Avant une vraie ouverture au public, il faut valider ce point,
+        tenir un registre des traitements et réaliser une analyse d'impact (AIPD) avec le DPO de l'université.
+    </div>
+</main>
+
+</body>
+</html>

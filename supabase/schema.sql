@@ -1,0 +1,149 @@
+-- =====================================================================
+-- NUTRI'IA CAMPUS — Schéma Supabase (profil, activités, eau, notifications)
+-- À coller dans Supabase > SQL Editor > New query, puis "Run".
+-- Le script peut être relancé : il ne recrée pas ce qui existe déjà.
+-- =====================================================================
+-- Sécurité : chaque table a la sécurité au niveau des lignes (RLS).
+-- Un étudiant connecté ne peut lire et modifier QUE ses propres lignes.
+-- Le backend utilise la clé "service_role" (secrète) pour envoyer les
+-- notifications et supprimer un compte ; elle ne va jamais dans le frontend.
+-- =====================================================================
+
+-- ---------- PROFIL ----------
+create table if not exists public.profils (
+    user_id                 uuid primary key references auth.users (id) on delete cascade,
+    prenom                  text check (char_length(prenom) <= 40),
+    date_naissance          date check (date_naissance > '1900-01-01'),
+    sexe                    text check (sexe in ('femme', 'homme', 'autre', 'non_precise')) default 'non_precise',
+    taille_cm               numeric(5, 1) check (taille_cm between 100 and 250),
+    niveau_activite         text check (niveau_activite in ('sedentaire', 'leger', 'actif', 'tres_actif')) default 'leger',
+    afficher_imc            boolean not null default true,
+    -- Consentements (RGPD art. 6 et 9) : date + version du texte accepté
+    consentement_version    text not null,
+    consentement_at         timestamptz not null default now(),
+    consentement_sante_at   timestamptz,            -- null = pas de données de santé autorisées
+    -- Notifications
+    notifications_actives   boolean not null default true,
+    created_at              timestamptz not null default now(),
+    updated_at              timestamptz not null default now()
+);
+
+-- ---------- PESÉES (historique du poids) ----------
+create table if not exists public.pesees (
+    id          bigint generated always as identity primary key,
+    user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+    poids_kg    numeric(5, 1) not null check (poids_kg between 25 and 300),
+    mesure_le   timestamptz not null default now()
+);
+create index if not exists pesees_user_date on public.pesees (user_id, mesure_le desc);
+
+-- ---------- ACTIVITÉS SPORTIVES ----------
+create table if not exists public.activites (
+    id           bigint generated always as identity primary key,
+    user_id      uuid not null default auth.uid() references auth.users (id) on delete cascade,
+    type         text not null check (char_length(type) <= 40),
+    debut        timestamptz not null,
+    duree_min    integer not null check (duree_min between 1 and 1440),
+    distance_km  numeric(6, 2) check (distance_km between 0 and 500),
+    denivele_m   integer check (denivele_m between 0 and 10000),
+    intensite    text not null check (intensite in ('legere', 'moderee', 'intense')),
+    calories     integer check (calories between 0 and 20000),
+    source       text not null default 'manuel' check (source in ('manuel', 'gps')),
+    created_at   timestamptz not null default now()
+);
+create index if not exists activites_user_date on public.activites (user_id, debut desc);
+
+-- ---------- EAU BUE ----------
+create table if not exists public.eau (
+    id          bigint generated always as identity primary key,
+    user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+    quantite_ml integer not null check (quantite_ml between 50 and 2000),
+    bu_le       timestamptz not null default now()
+);
+create index if not exists eau_user_date on public.eau (user_id, bu_le desc);
+
+-- ---------- ABONNEMENTS AUX NOTIFICATIONS PUSH ----------
+create table if not exists public.push_abonnements (
+    id          bigint generated always as identity primary key,
+    user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+    endpoint    text not null unique,
+    p256dh      text not null,
+    auth        text not null,
+    created_at  timestamptz not null default now()
+);
+
+-- ---------- ÉTAT DES NOTIFICATIONS (anti-spam, géré par le backend) ----------
+create table if not exists public.etat_notifications (
+    user_id                     uuid primary key references auth.users (id) on delete cascade,
+    dernier_rappel_at           timestamptz,
+    derniere_alerte_poids       date,
+    derniere_activite_notifiee  bigint
+);
+
+-- ---------- updated_at automatique ----------
+create or replace function public.maj_updated_at() returns trigger
+language plpgsql as $$
+begin
+    new.updated_at = now();
+    return new;
+end $$;
+
+drop trigger if exists profils_updated_at on public.profils;
+create trigger profils_updated_at before update on public.profils
+    for each row execute function public.maj_updated_at();
+
+-- ---------- SÉCURITÉ : RLS ----------
+alter table public.profils            enable row level security;
+alter table public.pesees             enable row level security;
+alter table public.activites          enable row level security;
+alter table public.eau                enable row level security;
+alter table public.push_abonnements   enable row level security;
+alter table public.etat_notifications enable row level security;  -- aucune règle : backend uniquement
+
+do $$
+declare
+    t text;
+begin
+    foreach t in array array['profils', 'pesees', 'activites', 'eau', 'push_abonnements'] loop
+        execute format('drop policy if exists "proprietaire_seulement" on public.%I', t);
+        execute format(
+            'create policy "proprietaire_seulement" on public.%I for all to authenticated
+             using (user_id = auth.uid()) with check (user_id = auth.uid())', t);
+    end loop;
+end $$;
+
+-- Pas de poids sans consentement explicite aux données de santé (RGPD art. 9)
+create or replace function public.verifier_consentement_sante() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+    if not exists (
+        select 1 from public.profils
+        where user_id = new.user_id and consentement_sante_at is not null
+    ) then
+        raise exception 'Consentement aux données de santé requis pour enregistrer un poids.';
+    end if;
+    return new;
+end $$;
+
+drop trigger if exists pesees_consentement on public.pesees;
+create trigger pesees_consentement before insert on public.pesees
+    for each row execute function public.verifier_consentement_sante();
+
+-- ---------- CONSERVATION : suppression des comptes inactifs depuis 2 ans ----------
+-- Promis dans la politique de confidentialité (section 3). Les données liées
+-- partent avec le compte (ON DELETE CASCADE).
+create or replace function public.purger_comptes_inactifs() returns integer
+language plpgsql security definer set search_path = public, auth as $$
+declare
+    nb integer;
+begin
+    delete from auth.users
+    where coalesce(last_sign_in_at, created_at) < now() - interval '2 years';
+    get diagnostics nb = row_count;
+    return nb;
+end $$;
+
+revoke execute on function public.purger_comptes_inactifs() from public, anon, authenticated;
+
+-- Planification quotidienne (Supabase > Database > Extensions : activer "pg_cron", puis lancer) :
+-- select cron.schedule('purge-comptes-inactifs', '0 3 * * *', 'select public.purger_comptes_inactifs()');
