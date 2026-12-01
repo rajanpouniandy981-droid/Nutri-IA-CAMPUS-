@@ -10,13 +10,6 @@ async def scan_meal(image: UploadFile = File(...)):
     Reçoit la photo du plateau CROUS, l'envoie à Claude
     et renvoie la réponse vivante de la mascotte !
     """
-    # 1. Vérification du type de fichier
-    if not image.content_type.startswith("image/"):
-        raise HTTPException(
-            status_code=400, 
-            detail="Le fichier envoyé doit être une image (JPEG, PNG, WebP)."
-        )
-
     # 2. Lecture des données brutes de l'image
     image_bytes = await image.read()
     if len(image_bytes) == 0:
@@ -26,7 +19,7 @@ async def scan_meal(image: UploadFile = File(...)):
     try:
         result = await analyze_tray_with_mascot(
             image_bytes=image_bytes, 
-            mime_type=image.content_type
+            mime_type=image.content_type or "image/jpeg"
         )
         return ScanResponse(**result)
 

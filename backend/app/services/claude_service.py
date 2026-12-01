@@ -1,10 +1,13 @@
 import base64
+import io
 import json
 import os
 from pathlib import Path
 
 import anthropic
 from dotenv import load_dotenv
+from PIL import Image, ImageOps
+from pillow_heif import register_heif_opener
 
 # Chargement robuste du .env (backend/ puis racine du projet)
 dossier_actuel = Path(__file__).resolve()
@@ -12,8 +15,10 @@ load_dotenv(dossier_actuel.parents[2] / ".env")
 load_dotenv(dossier_actuel.parents[3] / ".env")
 load_dotenv()
 
+register_heif_opener()  # permet d'ouvrir les photos HEIC des iPhone
+
 MODELE_CLAUDE = "claude-opus-5-5"
-TYPES_IMAGE_ACCEPTES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
+TAILLE_MAX = 1568  # au-delà, Claude réduit l'image de toute façon
 
 PROMPT_MASCOTTE = """
 Tu es 'Nutri-Pote', la mascotte bienveillante, dynamique et complice des étudiants du CROUS sur les campus universitaires en France.
@@ -48,6 +53,20 @@ def _get_client() -> anthropic.AsyncAnthropic:
     return anthropic.AsyncAnthropic(api_key=api_key)
 
 
+def _convertir_en_jpeg(image_bytes: bytes) -> bytes:
+    """Convertit n'importe quelle photo (HEIC d'iPhone, PNG, WebP...) en JPEG réduit."""
+    try:
+        image = Image.open(io.BytesIO(image_bytes))
+        image = ImageOps.exif_transpose(image)  # remet la photo dans le bon sens
+    except Exception:
+        raise ValueError("Format d'image non reconnu. Envoie une photo JPEG, PNG, WebP ou HEIC.")
+    image = image.convert("RGB")
+    image.thumbnail((TAILLE_MAX, TAILLE_MAX))  # image plus légère = analyse plus rapide
+    sortie = io.BytesIO()
+    image.save(sortie, format="JPEG", quality=85)
+    return sortie.getvalue()
+
+
 def _extraire_json(texte: str) -> dict:
     debut, fin = texte.find("{"), texte.rfind("}")
     if debut == -1 or fin == -1:
@@ -56,11 +75,8 @@ def _extraire_json(texte: str) -> dict:
 
 
 async def analyze_tray_with_mascot(image_bytes: bytes, mime_type: str = "image/jpeg") -> dict:
-    if mime_type not in TYPES_IMAGE_ACCEPTES:
-        raise ValueError(f"Format d'image non supporté par Claude : {mime_type} (JPEG, PNG, GIF ou WebP).")
-
     client = _get_client()
-    img_b64 = base64.standard_b64encode(image_bytes).decode("utf-8")
+    img_b64 = base64.standard_b64encode(_convertir_en_jpeg(image_bytes)).decode("utf-8")
 
     try:
         response = await client.beta.messages.create(
@@ -73,7 +89,7 @@ async def analyze_tray_with_mascot(image_bytes: bytes, mime_type: str = "image/j
                 {
                     "role": "user",
                     "content": [
-                        {"type": "image", "source": {"type": "base64", "media_type": mime_type, "data": img_b64}},
+                        {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": img_b64}},
                         {"type": "text", "text": PROMPT_MASCOTTE},
                     ],
                 }
