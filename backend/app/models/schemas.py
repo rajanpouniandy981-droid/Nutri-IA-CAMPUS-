@@ -7,4 +7,5 @@ class ScanResponse(BaseModel):
     mascot_message: str              # La bulle de dialogue sympa de la mascotte
     foods_detected: List[str]        # Liste simple : ["Steak haché", "Frites", "Pomme"]
     estimated_calories: Optional[int] = None  # Ex: 650
+    estimated_proteins: Optional[int] = None  # Ex: 28 (grammes)
     quick_verdict: str               # Ex: "Énergétique mais manque de verdure !"

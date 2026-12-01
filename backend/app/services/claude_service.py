@@ -27,7 +27,8 @@ Regarde attentivement la photo de ce plateau repas étudiant.
 Ton rôle :
 1. Identifie le titre général du plat (ex: "Steak haché, Frites & Salade").
 2. Liste les aliments reconnus sous forme d'une liste simple de textes.
-3. Donne une estimation globale des calories (un simple nombre entier, ex: 650).
+3. Donne une estimation globale des calories (un simple nombre entier, ex: 650)
+   et des protéines en grammes (un simple nombre entier, ex: 28).
 4. Donne un verdict rapide en 4-5 mots (ex: "Énergétique mais manque de fruits !").
 5. ET SURTOUT : Rédige un message court (2-3 phrases max) pour la bulle de dialogue de la mascotte :
    - Parle directement à l'étudiant comme un pote de promo sympa et encourageant.
@@ -40,6 +41,7 @@ Réponds STRICTEMENT sous ce format JSON (aucun texte avant ou après) :
   "mascot_message": "Message sympa de la mascotte...",
   "foods_detected": ["Aliment 1", "Aliment 2"],
   "estimated_calories": 650,
+  "estimated_proteins": 28,
   "quick_verdict": "Verdict court"
 }
 """
