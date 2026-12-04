@@ -96,19 +96,19 @@ const TRAY_MISSIONS = [
 ];
 
 const CROUS_FOODS = [
-    { id: "crudites", name: "Salade de crudités", slot: "entree", catLabel: "Entrée • Fibres", veg: 50, carb: 0, prot: 0, hydra: 15 },
-    { id: "achards", name: "Achards de légumes", slot: "entree", catLabel: "Entrée • Fibres péi", veg: 45, carb: 0, prot: 0, hydra: 10 },
-    { id: "cari_poulet", name: "Cari poulet", slot: "plat", catLabel: "Plat • Protéines", veg: 10, carb: 0, prot: 70, hydra: 0 },
-    { id: "rougail_saucisse", name: "Rougail saucisse", slot: "plat", catLabel: "Plat • Protéines & Sauce", veg: 10, carb: 0, prot: 55, hydra: 0 },
-    { id: "steak_hache", name: "Steak haché", slot: "plat", catLabel: "Plat • Protéines", veg: 0, carb: 0, prot: 70, hydra: 0 },
-    { id: "riz_blanc", name: "Riz blanc", slot: "accompagnement", catLabel: "Féculent", veg: 0, carb: 60, prot: 5, hydra: 0 },
-    { id: "lentilles", name: "Grains (Lentilles de Cilaos)", slot: "accompagnement", catLabel: "Légumineuse • Fibres + Prot", veg: 25, carb: 50, prot: 35, hydra: 0 },
-    { id: "frites", name: "Frites", slot: "accompagnement", catLabel: "Féculent frit", veg: 0, carb: 45, prot: 0, hydra: 0 },
-    { id: "pomme", name: "Pomme fraîche", slot: "dessert", catLabel: "Fruit • Fibres", veg: 35, carb: 15, prot: 0, hydra: 15 },
-    { id: "yaourt", name: "Yaourt nature", slot: "dessert", catLabel: "Laitage • Protéines", veg: 0, carb: 10, prot: 25, hydra: 10 },
-    { id: "creme_choco", name: "Crème dessert chocolat", slot: "dessert", catLabel: "Dessert sucré", veg: 0, carb: 20, prot: 5, hydra: 0 },
-    { id: "eau", name: "Verre d'eau / Gourde", slot: "boisson", catLabel: "Hydratation pure", veg: 0, carb: 0, prot: 0, hydra: 85 },
-    { id: "soda", name: "Soda sucré", slot: "boisson", catLabel: "Boisson sucrée", veg: 0, carb: 25, prot: 0, hydra: 15 }
+    { id: "crudites", emoji: "🥗", name: "Salade de crudités", slot: "entree", catLabel: "Entrée • Fibres", veg: 50, carb: 0, prot: 0, hydra: 15 },
+    { id: "achards", emoji: "🥕", name: "Achards de légumes", slot: "entree", catLabel: "Entrée • Fibres péi", veg: 45, carb: 0, prot: 0, hydra: 10 },
+    { id: "cari_poulet", emoji: "🍗", name: "Cari poulet", slot: "plat", catLabel: "Plat • Protéines", veg: 10, carb: 0, prot: 70, hydra: 0 },
+    { id: "rougail_saucisse", emoji: "🍲", name: "Rougail saucisse", slot: "plat", catLabel: "Plat • Protéines & Sauce", veg: 10, carb: 0, prot: 55, hydra: 0 },
+    { id: "steak_hache", emoji: "🥩", name: "Steak haché", slot: "plat", catLabel: "Plat • Protéines", veg: 0, carb: 0, prot: 70, hydra: 0 },
+    { id: "riz_blanc", emoji: "🍚", name: "Riz blanc", slot: "accompagnement", catLabel: "Féculent", veg: 0, carb: 60, prot: 5, hydra: 0 },
+    { id: "lentilles", emoji: "🫘", name: "Grains (Lentilles de Cilaos)", slot: "accompagnement", catLabel: "Légumineuse • Fibres + Prot", veg: 25, carb: 50, prot: 35, hydra: 0 },
+    { id: "frites", emoji: "🍟", name: "Frites", slot: "accompagnement", catLabel: "Féculent frit", veg: 0, carb: 45, prot: 0, hydra: 0 },
+    { id: "pomme", emoji: "🍎", name: "Pomme fraîche", slot: "dessert", catLabel: "Fruit • Fibres", veg: 35, carb: 15, prot: 0, hydra: 15 },
+    { id: "yaourt", emoji: "🥛", name: "Yaourt nature", slot: "dessert", catLabel: "Laitage • Protéines", veg: 0, carb: 10, prot: 25, hydra: 10 },
+    { id: "creme_choco", emoji: "🍫", name: "Crème dessert chocolat", slot: "dessert", catLabel: "Dessert sucré", veg: 0, carb: 20, prot: 5, hydra: 0 },
+    { id: "eau", emoji: "💧", name: "Verre d'eau / Gourde", slot: "boisson", catLabel: "Hydratation pure", veg: 0, carb: 0, prot: 0, hydra: 85 },
+    { id: "soda", emoji: "🥤", name: "Soda sucré", slot: "boisson", catLabel: "Boisson sucrée", veg: 0, carb: 25, prot: 0, hydra: 15 }
 ];
 
 let currentMissionIndex = 0;
@@ -138,8 +138,11 @@ function renderFoodCounter() {
         btn.type = "button";
         btn.className = `food-chip${isChosen ? " chosen" : ""}`;
         btn.innerHTML = `
-            <span class="food-chip-name">${food.name}</span>
-            <span class="food-chip-meta">${hideHints ? food.slot : food.catLabel}</span>
+            <span class="food-chip-emoji">${food.emoji}</span>
+            <span class="food-chip-info">
+                <span class="food-chip-name">${food.name}</span>
+                <span class="food-chip-meta">${hideHints ? food.slot : food.catLabel}</span>
+            </span>
         `;
         btn.addEventListener("click", () => toggleFoodOnTray(food));
         grid.appendChild(btn);
@@ -168,7 +171,7 @@ function updateTrayUI() {
         if (item) {
             count++;
             slotEl.classList.add("filled");
-            contentEl.textContent = item.name;
+            contentEl.textContent = `${item.emoji} ${item.name}`;
             veg += item.veg;
             carb += item.carb;
             prot += item.prot;

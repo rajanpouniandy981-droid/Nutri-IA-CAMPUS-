@@ -104,51 +104,81 @@
         <section class="game-wrapper">
 
             <!-- 1. HUB DE SÉLECTION & DIFFICULTÉ -->
-            <div class="game-card hub-card" id="hubSection">
-                <div class="hub-header">
-                    <div>
+            <div class="hub-container" id="hubSection">
+                <div class="jeux-hero">
+                    <div class="jeux-hero-text">
                         <span class="game-badge">Boussole LIANA • Compétence Corps</span>
-                        <h1>Jeux & Mises en situation</h1>
+                        <h1>Jeux &amp; Mises en situation</h1>
                         <p class="hub-subtitle">
                             Entraîne tes réflexes du quotidien au CROUS et face à l'IA. Ici, pas de note ni de classement : un miroir bienveillant pour te connaître.
                         </p>
-                    </div>
-                    <button type="button" class="compass-shortcut-btn" id="openCompassBtn">
-                        <i class="fa-regular fa-compass"></i> Ma Boussole LIANA complète
-                    </button>
-                </div>
 
-                <!-- Sélecteur de difficulté -->
-                <div class="difficulty-bar">
-                    <span class="difficulty-label">Niveau d'immersion :</span>
-                    <div class="difficulty-pills" role="group" aria-label="Niveau de difficulté">
-                        <button type="button" class="diff-pill active" data-diff="decouverte">🌱 Découverte</button>
-                        <button type="button" class="diff-pill" data-diff="quotidien">🎓 Quotidien Campus</button>
-                        <button type="button" class="diff-pill" data-diff="expert">🔥 Défi Expert</button>
+                        <!-- Sélecteur de difficulté -->
+                        <div class="difficulty-bar">
+                            <span class="difficulty-label">Niveau d'immersion :</span>
+                            <div class="difficulty-pills" role="group" aria-label="Niveau de difficulté">
+                                <button type="button" class="diff-pill active" data-diff="decouverte">🌱 Découverte</button>
+                                <button type="button" class="diff-pill" data-diff="quotidien">🎓 Quotidien Campus</button>
+                                <button type="button" class="diff-pill" data-diff="expert">🔥 Défi Expert</button>
+                            </div>
+                        </div>
+
+                        <div class="hero-cta-row">
+                            <button type="button" class="compass-shortcut-btn" id="openCompassBtn">
+                                <i class="fa-regular fa-compass"></i> Voir ma Boussole LIANA complète
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="jeux-hero-visual">
+                        <div class="hero-aura"></div>
+                        <img src="Tortue marine souriante en train de saluer.png" alt="Mascotte Tortie" class="hero-tortie-img">
+                        <div class="hero-floating-pill">
+                            <i class="fa-solid fa-heart"></i>
+                            <span>Un miroir, pas un jugement</span>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Choix des 3 activités -->
                 <div class="activities-grid">
                     <button type="button" class="activity-tile" data-activity="tray">
-                        <div class="activity-icon"><i class="fa-solid fa-utensils"></i></div>
-                        <span class="activity-tag">Activité A</span>
-                        <h3>Compose ton plateau au CROUS</h3>
-                        <p>Assemble un repas adapté à ta journée parmi les plats locaux, sans compter les calories.</p>
+                        <div class="activity-cover cover-tray">
+                            <div class="cover-emojis">🍛 🥗 🍎 💧</div>
+                            <span class="cover-pill">5 emplacements • PNNS</span>
+                        </div>
+                        <div class="activity-body">
+                            <span class="activity-tag">Activité A</span>
+                            <h3>Compose ton plateau au CROUS</h3>
+                            <p>Assemble un repas adapté à ta journée parmi les plats locaux, sans compter les calories.</p>
+                            <span class="activity-cta">Lancer l'atelier <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
                     </button>
 
                     <button type="button" class="activity-tile" data-activity="detective">
-                        <div class="activity-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
-                        <span class="activity-tag">Activité B</span>
-                        <h3>Détective anti-IA</h3>
-                        <p>Repère les angles morts d'une IA sur des photos de plats péi et de plateaux étudiants.</p>
+                        <div class="activity-cover cover-detective">
+                            <img src="Logo Nutri'Ia avec tortue et scan nutritionnel.png" alt="Scan IA" class="cover-logo-img">
+                            <span class="cover-pill">4 enquêtes photo</span>
+                        </div>
+                        <div class="activity-body">
+                            <span class="activity-tag">Activité B</span>
+                            <h3>Détective anti-IA</h3>
+                            <p>Repère les angles morts d'une IA sur des photos de plats péi et de plateaux étudiants.</p>
+                            <span class="activity-cta">Mener l'enquête <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
                     </button>
 
                     <button type="button" class="activity-tile" data-activity="situations">
-                        <div class="activity-icon"><i class="fa-solid fa-person-walking"></i></div>
-                        <span class="activity-tag">Activité C</span>
-                        <h3>Défi Situations Réelles</h3>
-                        <p>6 scénarios aléatoires tirés d'une banque de 22 situations de la vie étudiante.</p>
+                        <div class="activity-cover cover-situations">
+                            <div class="cover-emojis">🎓 🏃 🚰 🌙</div>
+                            <span class="cover-pill">22 scénarios Réunion</span>
+                        </div>
+                        <div class="activity-body">
+                            <span class="activity-tag">Activité C</span>
+                            <h3>Défi Situations Réelles</h3>
+                            <p>6 scénarios aléatoires tirés d'une banque de 22 situations de la vie étudiante.</p>
+                            <span class="activity-cta">Démarrer le défi <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
                     </button>
                 </div>
             </div>
