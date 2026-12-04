@@ -102,37 +102,214 @@
         </header>
 
         <section class="game-wrapper">
-            <!-- ÉCRAN DE JEU (MISES EN SITUATION) -->
-            <div class="game-card" id="quizCard">
-                <span class="game-badge" id="stepBadge">Mise en situation 1 / 4</span>
-                <h2 id="questionTitle">Titre du scénario</h2>
-                <div class="scenario-box" id="scenarioText">Description concrète...</div>
 
-                <div class="choices" id="choicesContainer"></div>
+            <!-- 1. HUB DE SÉLECTION & DIFFICULTÉ -->
+            <div class="game-card hub-card" id="hubSection">
+                <div class="hub-header">
+                    <div>
+                        <span class="game-badge">Boussole LIANA • Compétence Corps</span>
+                        <h1>Jeux & Mises en situation</h1>
+                        <p class="hub-subtitle">
+                            Entraîne tes réflexes du quotidien au CROUS et face à l'IA. Ici, pas de note ni de classement : un miroir bienveillant pour te connaître.
+                        </p>
+                    </div>
+                    <button type="button" class="compass-shortcut-btn" id="openCompassBtn">
+                        <i class="fa-regular fa-compass"></i> Ma Boussole LIANA complète
+                    </button>
+                </div>
 
-                <div class="tortie-feedback" id="feedbackBox"></div>
-                <button class="next-btn" id="nextBtn" onclick="nextScenario()">Continuer →</button>
+                <!-- Sélecteur de difficulté -->
+                <div class="difficulty-bar">
+                    <span class="difficulty-label">Niveau d'immersion :</span>
+                    <div class="difficulty-pills" role="group" aria-label="Niveau de difficulté">
+                        <button type="button" class="diff-pill active" data-diff="decouverte">🌱 Découverte</button>
+                        <button type="button" class="diff-pill" data-diff="quotidien">🎓 Quotidien Campus</button>
+                        <button type="button" class="diff-pill" data-diff="expert">🔥 Défi Expert</button>
+                    </div>
+                </div>
+
+                <!-- Choix des 3 activités -->
+                <div class="activities-grid">
+                    <button type="button" class="activity-tile" data-activity="tray">
+                        <div class="activity-icon"><i class="fa-solid fa-utensils"></i></div>
+                        <span class="activity-tag">Activité A</span>
+                        <h3>Compose ton plateau au CROUS</h3>
+                        <p>Assemble un repas adapté à ta journée parmi les plats locaux, sans compter les calories.</p>
+                    </button>
+
+                    <button type="button" class="activity-tile" data-activity="detective">
+                        <div class="activity-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+                        <span class="activity-tag">Activité B</span>
+                        <h3>Détective anti-IA</h3>
+                        <p>Repère les angles morts d'une IA sur des photos de plats péi et de plateaux étudiants.</p>
+                    </button>
+
+                    <button type="button" class="activity-tile" data-activity="situations">
+                        <div class="activity-icon"><i class="fa-solid fa-person-walking"></i></div>
+                        <span class="activity-tag">Activité C</span>
+                        <h3>Défi Situations Réelles</h3>
+                        <p>6 scénarios aléatoires tirés d'une banque de 22 situations de la vie étudiante.</p>
+                    </button>
+                </div>
             </div>
 
-            <!-- ÉCRAN RÉSULTAT : LA BOUSSOLE PERSONNELLE LIANA -->
-            <div class="game-card" id="resultCard" style="display: none;">
-                <span class="game-badge">Boussole LIANA • Compétence Corps</span>
-                <h2>🧭 Ton profil d'équilibre actuel</h2>
+            <!-- 2. ACTIVITÉ A : COMPOSE TON PLATEAU AU CROUS -->
+            <div class="game-card activity-view" id="trayView" style="display: none;">
+                <div class="view-topbar">
+                    <button type="button" class="back-hub-btn" data-back><i class="fa-solid fa-arrow-left"></i> Retour au hub</button>
+                    <span class="game-badge">Activité A • Plateau CROUS</span>
+                </div>
+
+                <div class="mission-banner" id="trayMissionBox">
+                    <div class="mission-head">
+                        <strong id="trayMissionTitle">Mission du jour</strong>
+                        <button type="button" class="mini-refresh-btn" id="newTrayMissionBtn" title="Changer de mission">
+                            <i class="fa-solid fa-shuffle"></i> Autre mission
+                        </button>
+                    </div>
+                    <p id="trayMissionText"></p>
+                </div>
+
+                <!-- Barres d'équilibre PNNS en temps réel (zéro calorie affichée) -->
+                <div class="pnns-live-panel">
+                    <div class="pnns-live-header">
+                        <span>Équilibre PNNS de ton plateau</span>
+                        <span id="trayCountBadge">0 / 5 éléments</span>
+                    </div>
+                    <div class="pnns-bars-grid">
+                        <div class="pnns-bar-item">
+                            <div class="pnns-bar-label"><span>🥗 Fibres & Légumes</span><span id="pctVeg">0%</span></div>
+                            <div class="pnns-track"><div class="pnns-fill" id="barVeg"></div></div>
+                        </div>
+                        <div class="pnns-bar-item">
+                            <div class="pnns-bar-label"><span>🍚 Féculents & Grains</span><span id="pctCarb">0%</span></div>
+                            <div class="pnns-track"><div class="pnns-fill" id="barCarb"></div></div>
+                        </div>
+                        <div class="pnns-bar-item">
+                            <div class="pnns-bar-label"><span>🍗 Protéines</span><span id="pctProt">0%</span></div>
+                            <div class="pnns-track"><div class="pnns-fill" id="barProt"></div></div>
+                        </div>
+                        <div class="pnns-bar-item">
+                            <div class="pnns-bar-label"><span>💧 Hydratation</span><span id="pctHydra">0%</span></div>
+                            <div class="pnns-track"><div class="pnns-fill" id="barHydra"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plateau visuel à 5 emplacements -->
+                <div class="crous-tray">
+                    <div class="tray-slot" data-slot="entree">
+                        <span class="slot-label">Entrée</span>
+                        <div class="slot-content" id="slot-entree">Vide</div>
+                    </div>
+                    <div class="tray-slot" data-slot="plat">
+                        <span class="slot-label">Plat chaud</span>
+                        <div class="slot-content" id="slot-plat">Vide</div>
+                    </div>
+                    <div class="tray-slot" data-slot="accompagnement">
+                        <span class="slot-label">Accompagnement</span>
+                        <div class="slot-content" id="slot-accompagnement">Vide</div>
+                    </div>
+                    <div class="tray-slot" data-slot="dessert">
+                        <span class="slot-label">Dessert</span>
+                        <div class="slot-content" id="slot-dessert">Vide</div>
+                    </div>
+                    <div class="tray-slot" data-slot="boisson">
+                        <span class="slot-label">Boisson</span>
+                        <div class="slot-content" id="slot-boisson">Vide</div>
+                    </div>
+                </div>
+
+                <!-- Comptoir du self -->
+                <div class="counter-section">
+                    <p class="counter-title">Clique sur les aliments du comptoir pour composer ton plateau (clique sur un emplacement pour le vider) :</p>
+                    <div class="food-counter-grid" id="foodCounterGrid"></div>
+                </div>
+
+                <div class="action-row">
+                    <button type="button" class="secondary-action-btn" id="resetTrayBtn">Vider le plateau</button>
+                    <button type="button" class="primary-action-btn" id="validateTrayBtn">Valider mon plateau</button>
+                </div>
+
+                <div class="tortie-feedback" id="trayFeedbackBox"></div>
+            </div>
+
+            <!-- 3. ACTIVITÉ B : DÉTECTIVE ANTI-IA -->
+            <div class="game-card activity-view" id="detectiveView" style="display: none;">
+                <div class="view-topbar">
+                    <button type="button" class="back-hub-btn" data-back><i class="fa-solid fa-arrow-left"></i> Retour au hub</button>
+                    <span class="game-badge" id="detectiveStepBadge">Cas 1 / 4</span>
+                </div>
+
+                <h2 id="detectiveTitle">Analyse suspecte</h2>
+
+                <div class="detective-case-box">
+                    <div class="case-visual-card">
+                        <span class="case-emoji" id="detectiveEmoji">🍛</span>
+                        <div>
+                            <span class="case-label">CE QU'ON VOIT VRAIMENT :</span>
+                            <p id="detectiveScene"></p>
+                        </div>
+                    </div>
+                    <div class="ai-claim-box">
+                        <span class="ai-claim-tag"><i class="fa-solid fa-robot"></i> Verdict de l'IA photo :</span>
+                        <p id="detectiveAiClaim"></p>
+                    </div>
+                </div>
+
+                <p class="instruction-line" id="detectiveInstruction">Coche les vrais angles morts que l'IA a ratés :</p>
+                <div class="traps-list" id="detectiveTrapsContainer"></div>
+
+                <div class="action-row">
+                    <button type="button" class="primary-action-btn" id="validateDetectiveBtn">Vérifier mon enquête</button>
+                    <button type="button" class="primary-action-btn" id="nextDetectiveBtn" style="display: none;">Cas suivant →</button>
+                </div>
+
+                <div class="tortie-feedback" id="detectiveFeedbackBox"></div>
+            </div>
+
+            <!-- 4. ACTIVITÉ C : DÉFI SITUATIONS RÉELLES (BANQUE 22 SCÉNARIOS) -->
+            <div class="game-card activity-view" id="situationsView" style="display: none;">
+                <div class="view-topbar">
+                    <button type="button" class="back-hub-btn" data-back><i class="fa-solid fa-arrow-left"></i> Retour au hub</button>
+                    <span class="game-badge" id="sitStepBadge">Situation 1 / 6</span>
+                </div>
+
+                <h2 id="sitTitle">Titre du scénario</h2>
+                <div class="scenario-box" id="sitContext"></div>
+                <div class="choices" id="sitChoicesContainer"></div>
+
+                <div class="tortie-feedback" id="sitFeedbackBox"></div>
+                <button type="button" class="primary-action-btn" id="sitNextBtn" style="display: none; margin-top: 18px;">Situation suivante →</button>
+            </div>
+
+            <!-- 5. BOUSSOLE LIANA ULTRA-PRÉCISE (6 AXES + DOUBLE TRACÉ + BILAN) -->
+            <div class="game-card activity-view" id="compassView" style="display: none;">
+                <div class="view-topbar">
+                    <button type="button" class="back-hub-btn" data-back><i class="fa-solid fa-arrow-left"></i> Retour au hub</button>
+                    <span class="game-badge">Boussole LIANA • Compétence Corps</span>
+                </div>
+
+                <h2>🧭 Ta Boussole personnelle LIANA</h2>
                 <p class="compass-intro">
-                    Un miroir pour observer tes réflexes au quotidien, sans note ni classement.
+                    Un miroir bienveillant de tes 6 réflexes pratiques au campus — sans note chiffrée ni jugement. Compare ton profil actuel avec ton bilan précédent ou le repère d'équilibre.
                 </p>
 
                 <div class="compass-grid">
-                    <div>
+                    <div class="compass-chart-box">
                         <canvas id="lianaCompass"></canvas>
                     </div>
-                    <div id="levelsSummary"></div>
+                    <div class="axes-summary-list" id="levelsSummary"></div>
                 </div>
 
-                <button class="next-btn" style="display: inline-block; margin-top: 20px;" onclick="restartGame()">
-                    Refaire une simulation
-                </button>
+                <div class="tortie-feedback" id="compassTortieAdvice" style="display: block; margin-top: 22px;"></div>
+
+                <div class="action-row" style="margin-top: 20px;">
+                    <button type="button" class="secondary-action-btn" id="resetCompassBtn">Réinitialiser le repère</button>
+                    <button type="button" class="primary-action-btn" data-back>Continuer à explorer</button>
+                </div>
             </div>
+
         </section>
 
         <footer class="footer">
