@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const VERRE_ML = 250;
     const MAX_VERRES_AFFICHES = 12;
+    const BRAVO = "Objectif atteint, bravo ! 💧";
     const nombre = panneau.querySelector(".water-number strong");
     const objectif = panneau.querySelector(".water-number span");
     const jauge = panneau.querySelector(".water-progress-fill");
@@ -44,7 +45,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         verres.setAttribute("aria-label", `${pleins} verres sur ${nbVerres}`);
 
         annuler.hidden = entrees.length === 0;
-        if (bu >= objectifMl) message.textContent = "Objectif atteint, bravo ! 💧";
+        // On n'efface que le message de réussite, jamais une erreur
+        if (bu >= objectifMl) message.textContent = BRAVO;
+        else if (message.textContent === BRAVO) message.textContent = "";
     }
 
     async function charger() {
