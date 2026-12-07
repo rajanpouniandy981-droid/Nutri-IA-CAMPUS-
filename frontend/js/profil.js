@@ -217,8 +217,11 @@
         const lien = document.createElement("a");
         lien.href = URL.createObjectURL(new Blob([JSON.stringify(exportJson, null, 2)], { type: "application/json" }));
         lien.download = `mes-donnees-nutri-ia-${new Date().toISOString().slice(0, 10)}.json`;
+        // Firefox/Safari : le lien doit être dans la page, et l'URL rester valide le temps du téléchargement
+        document.body.appendChild(lien);
         lien.click();
-        URL.revokeObjectURL(lien.href);
+        lien.remove();
+        setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
         message("Fichier téléchargé.");
     });
 
