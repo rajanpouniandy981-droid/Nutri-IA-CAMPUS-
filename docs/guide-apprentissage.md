@@ -205,7 +205,7 @@ gitGraph
 ### B. Vercel (Hébergement du Frontend)
 * **Rôle :** Distribue tes fichiers `index.html`, `style.css` et `app.js` sur un réseau de serveurs ultra-rapides (*CDN* mondial).
 * **Réglage clé :** Définir le `Root Directory` sur `frontend` pour que Vercel sache où trouver la page d'accueil.
-* **Résultat :** Une adresse web officielle : `https://nutri-ia-campus.vercel.app`.
+* **Résultat :** Une adresse web officielle : `https://nutri-ia-campus-frontend.vercel.app`.
 
 ### C. Le Déploiement Continu (CI/CD)
 Dès qu'un membre de l'équipe tape `git push` sur la branche `main` :
