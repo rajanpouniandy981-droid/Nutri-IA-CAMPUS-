@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.api.scan import router as scan_router
 from backend.app.api.notifications import router as notifications_router
@@ -30,3 +31,13 @@ def home():
         "message": "Bienvenue sur l'API de Nutri'IA Campus ! 🌱",
         "documentation": "Rendez-vous sur /docs pour tester l'analyse d'image."
     }
+
+
+# Une clé manque dans les variables d'environnement (Supabase, VAPID...) :
+# message clair au lieu d'une erreur 500 que le navigateur affiche comme "Failed to fetch".
+@app.exception_handler(RuntimeError)
+async def configuration_manquante(request, exc: RuntimeError):
+    print(f"Configuration manquante : {exc}")
+    return JSONResponse(status_code=503, content={
+        "detail": "Le serveur n'est pas encore complètement configuré. Préviens l'équipe Nutri'IA."
+    })
