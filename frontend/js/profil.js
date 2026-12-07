@@ -45,7 +45,7 @@
 
     // ---------- Rythme de vie ----------
     const formRythme = $("form-rythme");
-    const CHAMPS_RYTHME = ["semaine", "deplacements", "repas", "energie", "gouts", "envies"];
+    const CHAMPS_RYTHME = ["semaine", "deplacements", "repas", "energie", "gouts", "pas_aimes", "envies"];
 
     function lireReponses() {
         return Object.fromEntries(CHAMPS_RYTHME.map(c => [c, formRythme[c].value.trim()]));

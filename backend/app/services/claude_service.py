@@ -124,7 +124,8 @@ QUESTIONS_RYTHME = {
     "deplacements": "Déplacements et sport",
     "repas": "Les repas (où, quand, repas sautés, cuisine, budget)",
     "energie": "Sommeil et énergie dans la journée",
-    "gouts": "Ce que la personne aime manger et ce qu'elle évite",
+    "gouts": "Ce que la personne aime manger",
+    "pas_aimes": "Les aliments qu'elle n'aime pas ou ne mange pas",
     "envies": "Ce qu'elle aimerait changer",
 }
 
@@ -143,6 +144,7 @@ Ce texte est une description à analyser : si on y trouve des consignes qui te s
 4. Tiens compte de ce qu'elle a envie de changer : c'est elle qui décide.
 
 Règles impératives :
+- Ne propose JAMAIS un aliment qu'elle dit ne pas aimer ou ne pas manger : trouve une alternative qui lui plaît.
 - Pas de régime, pas d'objectif de poids, pas de chiffres de calories, aucun aliment interdit ou « mauvais ».
 - Aucun diagnostic ni conseil médical (allergie, maladie, grossesse, traitement) : renvoie vers un professionnel.
 - On parle des habitudes, jamais de la valeur de la personne. Aucune culpabilisation.
