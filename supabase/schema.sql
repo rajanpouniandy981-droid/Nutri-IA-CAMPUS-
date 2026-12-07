@@ -117,6 +117,9 @@ end $$;
 -- - authenticated : l'appli, limitée à ses propres lignes par les règles RLS ci-dessus
 -- - service_role : le backend (notifications, suppression de compte)
 -- - anon (visiteur non connecté) : aucun accès
+revoke all
+    on public.profils, public.pesees, public.activites, public.eau, public.push_abonnements, public.etat_notifications
+    from anon;
 grant usage on schema public to authenticated, service_role;
 grant select, insert, update, delete
     on public.profils, public.pesees, public.activites, public.eau, public.push_abonnements
