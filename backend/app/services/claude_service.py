@@ -205,7 +205,10 @@ Consignes :
   féculents, légumes et fruits (privilégie les produits locaux et de saison à La Réunion),
   protéines (œufs, légumineuses, viande, poisson selon les goûts), produits laitiers, et quelques plaisirs.
 - Ne propose JAMAIS un aliment que la personne n'aime pas ou ne mange pas.
-- Ne repropose pas ce qui est déjà dans sa réserve.
+- La réserve (balise <reserve>) est ce que la personne a DÉJÀ chez elle (placard, frigo, congélateur).
+  Ne la repropose pas : construis les repas en l'utilisant au maximum, et n'achète que ce qui manque.
+  Pense d'abord à utiliser ce qui est au frigo (ça se garde moins longtemps).
+- La balise <liste> contient ce qu'elle a déjà prévu d'acheter : ne le repropose pas non plus.
 - Pas de régime, pas de produits « minceur », aucun aliment présenté comme interdit ou mauvais.
 - "recherche" : 2 à 4 mots génériques pour retrouver la photo du produit (ex. "riz long grain", "oeufs frais"),
   sans marque.
@@ -219,15 +222,22 @@ Réponds UNIQUEMENT avec ce JSON (aucun texte avant ou après) :
     {{"nom": "Riz long grain", "recherche": "riz long grain", "quantite": "1 kg", "prix_estime": 2.10,
       "rayon": "Épicerie", "rangement": "placard", "raison": "..."}}
   ],
+  "repas": [
+    {{"titre": "Cari poulet et riz", "detail": "une phrase : comment le faire simplement",
+      "deja_chez_toi": ["Riz long grain"], "a_acheter": ["Cuisses de poulet", "Tomates locales"]}}
+  ],
   "conseil": "une phrase sur l'organisation des repas de la semaine avec cette liste"
 }}
+"repas" : 4 à 7 idées de repas simples (étudiant, peu de matériel) qui combinent la réserve,
+la liste déjà prévue et tes propositions. "deja_chez_toi" ne contient que des produits de la réserve.
 """
 
 
-async def proposer_courses(budget: float, jours: int, profil: str, reserve: list[str]) -> dict:
+async def proposer_courses(budget: float, jours: int, profil: str, reserve: list[str], liste: list[str] | None = None) -> dict:
     texte = (
         f"<profil>\n{profil or 'Aucune information : propose une liste variée et classique.'}\n</profil>\n"
-        f"<reserve>\n{', '.join(reserve) if reserve else 'Vide'}\n</reserve>"
+        f"<reserve>\n{chr(10).join(reserve) if reserve else 'Vide'}\n</reserve>\n"
+        f"<liste>\n{', '.join(liste) if liste else 'Vide'}\n</liste>"
     )
     resultat = await _appeler_claude(
         [{"type": "text", "text": PROMPT_COURSES.format(budget=budget, jours=jours) + "\n" + texte}],
@@ -251,4 +261,11 @@ async def proposer_courses(budget: float, jours: int, profil: str, reserve: list
             "rangement": rangement,
             "raison": str(a.get("raison") or "")[:300],
         })
-    return {"articles": articles, "conseil": str(resultat.get("conseil") or "")[:400]}
+    repas = []
+    for r in resultat.get("repas", [])[:8]:
+        if not isinstance(r, dict) or not str(r.get("titre", "")).strip():
+            continue
+        noms = lambda cle: [str(x)[:80] for x in (r.get(cle) or []) if isinstance(x, str)][:10]
+        repas.append({"titre": str(r["titre"])[:80], "detail": str(r.get("detail") or "")[:300],
+                      "deja_chez_toi": noms("deja_chez_toi"), "a_acheter": noms("a_acheter")})
+    return {"articles": articles, "repas": repas, "conseil": str(resultat.get("conseil") or "")[:400]}
