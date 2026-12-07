@@ -456,3 +456,77 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .resultat-rythme .reperes { list-style: none; padding: 0; display: grid; gap: 10px; }
 .resultat-rythme .reperes li { background: var(--cream); border-radius: 12px; padding: 12px 14px; }
 .resultat-rythme .reperes strong { display: block; color: var(--deep-green); margin-bottom: 2px; }
+
+/* ---------- Page « Mon profil » (consultation) ---------- */
+.profil-entete {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.avatar {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--jade);
+    color: var(--deep-green);
+    font-family: 'Manrope', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.profil-identite { flex: 1; min-width: 0; }
+.profil-identite h1 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 24px;
+    color: var(--deep-green);
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
+}
+.profil-identite p { margin: 0; font-size: 14px; }
+
+.bouton-modifier { text-decoration: none; white-space: nowrap; }
+
+.profil-a-completer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+    background: var(--cream);
+}
+.profil-a-completer p { margin: 0; }
+.profil-a-completer .bouton-principal { white-space: nowrap; }
+
+#chiffres-30j { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.date-journee { font-weight: 700; color: var(--deep-green); margin: 0 0 8px; }
+.date-journee::first-letter { text-transform: uppercase; }
+.detail-journee { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.detail-journee i { width: 18px; color: var(--jade-dark); }
+
+.mini-jauge { height: 6px; background: #E6F0F4; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+.mini-jauge div { height: 100%; background: linear-gradient(90deg, var(--blue), #5FA4C4); border-radius: 999px; }
+
+.resultat-rythme.sans-bordure { margin-top: 0; padding-top: 0; border-top: 0; }
+.mention-calcul { margin-top: 20px; text-align: center; }
+
+.retour { display: inline-flex; align-items: center; gap: 6px; color: var(--jade-dark); text-decoration: none; font-weight: 600; font-size: 14px; }
+
+@media (max-width: 760px) {
+    #chiffres-30j { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .profil-a-completer { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 480px) {
+    .avatar { width: 56px; height: 56px; font-size: 24px; }
+    .profil-identite h1 { font-size: 20px; }
+    .bouton-modifier span { display: none; }
+}
+
+/* Liens dans le texte : visibles comme des liens */
+.carte p a:not([class]), .mention-calcul a { color: var(--jade-dark); font-weight: 600; text-decoration: underline; }

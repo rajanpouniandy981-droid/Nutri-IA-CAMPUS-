@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier mon profil — Nutri'IA</title>
+    <meta name="theme-color" content="#173F32">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icones/icone-192.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/espace.css">
+</head>
+
+<body class="page-espace">
+
+<header class="entete-espace">
+    <div class="barre">
+        <a class="marque" href="index.html"><i class="fa-solid fa-leaf"></i> nutri<span class="brand-highlight">ia.</span></a>
+        <nav class="nav-espace" aria-label="Navigation">
+            <a href="index.html"><i class="fa-solid fa-house"></i><span>Accueil</span></a>
+            <a href="scanner.html"><i class="fa-solid fa-camera"></i><span>Scanner</span></a>
+            <a href="activite.html"><i class="fa-solid fa-person-running"></i><span>Ma journée</span></a>
+            <a href="profil.html" class="actif" aria-current="page"><i class="fa-solid fa-user"></i><span>Mon profil</span></a>
+        </nav>
+    </div>
+</header>
+
+<div id="ecran-session" class="ecran-session"></div>
+
+<main id="contenu" class="conteneur" hidden>
+    <a class="retour" href="profil.html"><i class="fa-solid fa-arrow-left"></i> Retour à mon profil</a>
+    <h1 class="titre-page">Modifier mon profil</h1>
+    <p class="sous-titre" id="email-compte"></p>
+
+    <div class="grille">
+
+        <!-- INFORMATIONS -->
+        <section class="carte">
+            <h2><i class="fa-solid fa-id-card"></i> Mes informations</h2>
+            <form class="formulaire" id="form-infos">
+                <label>Prénom ou pseudo
+                    <input type="text" name="prenom" maxlength="40" autocomplete="given-name">
+                </label>
+                <div class="ligne-champs">
+                    <label>Date de naissance
+                        <input type="date" name="date_naissance">
+                    </label>
+                    <label>Sexe
+                        <select name="sexe">
+                            <option value="non_precise">Je préfère ne pas dire</option>
+                            <option value="femme">Femme</option>
+                            <option value="homme">Homme</option>
+                            <option value="autre">Autre</option>
+                        </select>
+                    </label>
+                </div>
+                <p class="discret petit">Tous les champs sont facultatifs. Ils servent seulement à personnaliser tes conseils.</p>
+                <p class="erreur" id="erreur-infos" role="alert"></p>
+                <p class="succes" id="succes-infos"></p>
+                <button class="bouton-principal" type="submit">Enregistrer</button>
+            </form>
+        </section>
+
+        <!-- SANTÉ -->
+        <section class="carte" id="carte-sante">
+            <h2><i class="fa-solid fa-heart-pulse"></i> Ma santé</h2>
+            <div id="sante-contenu"></div>
+        </section>
+
+        <!-- RYTHME DE VIE -->
+        <section class="carte pleine" id="carte-rythme">
+            <h2><i class="fa-solid fa-calendar-week"></i> Mon rythme de vie</h2>
+            <p>Ici, pas de cases à cocher : raconte ta semaine avec tes mots. Plus tu donnes de détails
+            (horaires, déplacements, repas, fatigue…), plus les repères proposés colleront à ta vraie vie.
+            Tu peux répondre en quelques lignes et revenir compléter plus tard.<sup>*</sup></p>
+
+            <form class="formulaire" id="form-rythme">
+                <label>À quoi ressemble une semaine normale pour toi ?
+                    <span class="aide">Tes cours, ton job étudiant si tu en as un, tes horaires. Tu passes la journée plutôt assis·e, debout, en mouvement ?</span>
+                    <textarea name="semaine" rows="4" maxlength="1500" placeholder="Ex. : cours de 8h à 17h du lundi au jeudi, presque toujours assis. Le samedi je travaille en caisse, debout de 9h à 16h."></textarea>
+                </label>
+                <label>Comment tu te déplaces, et quelle place prend le sport ?
+                    <span class="aide">Bus, voiture, marche, vélo… Le sport que tu fais, à quelle fréquence, et si tu aimerais en faire plus ou moins.</span>
+                    <textarea name="deplacements" rows="3" maxlength="1500" placeholder="Ex. : 40 min de car le matin et le soir. Foot le mercredi soir, et un peu de marche le week-end."></textarea>
+                </label>
+                <label>Comment se passent tes repas ?
+                    <span class="aide">Où tu manges (CROUS, chez toi, sur le pouce), à quelle heure, s'il t'arrive d'en sauter, si tu cuisines, ton budget.</span>
+                    <textarea name="repas" rows="4" maxlength="1500" placeholder="Ex. : pas de petit-déjeuner en semaine, je n'ai pas le temps. Le midi au CROUS, le soir je cuisine des pâtes ou du riz. Budget serré en fin de mois."></textarea>
+                </label>
+                <label>Ton sommeil et ton énergie
+                    <span class="aide">À quelle heure tu te couches et tu te lèves, les moments de coup de barre, les jours les plus durs.</span>
+                    <textarea name="energie" rows="3" maxlength="1500" placeholder="Ex. : couché vers 1h, levé à 6h30. Gros coup de fatigue vers 15h, surtout le jeudi."></textarea>
+                </label>
+                <label>Ce que tu aimes manger
+                    <span class="aide">Tes plats préférés, ce que tu manges avec plaisir, ce qu'on cuisine chez toi.</span>
+                    <textarea name="gouts" rows="3" maxlength="1500" placeholder="Ex. : j'adore le cari poulet, les bouchons et les mangues. Je mange volontiers des lentilles."></textarea>
+                </label>
+                <label>Les aliments que tu n'aimes pas ou que tu ne manges pas
+                    <span class="aide">Par goût, par conviction, pour ta religion… On n'en mettra pas dans tes repères. Pour une allergie ou une maladie, l'avis d'un médecin reste indispensable.</span>
+                    <textarea name="pas_aimes" rows="3" maxlength="1500" placeholder="Ex. : je n'aime pas le poisson ni les épinards. Je ne mange pas de porc."></textarea>
+                </label>
+                <label>Qu'est-ce que tu aimerais changer ?
+                    <span class="aide">Tenir l'après-midi sans coup de barre, manger plus varié, dépenser moins… Il n'y a pas de mauvaise réponse.</span>
+                    <textarea name="envies" rows="3" maxlength="1500" placeholder="Ex. : arriver à prendre quelque chose le matin, et arrêter de grignoter devant l'ordi le soir."></textarea>
+                </label>
+
+                <p class="note-donnees"><sup>*</sup> Ce que tu écris est enregistré dans ton compte, comme le reste de
+                ton profil : aucun autre utilisateur ne peut le lire, et l'équipe n'accède à la base que pour la
+                maintenance technique. Quand tu demandes l'analyse, ton texte est envoyé à Claude, l'IA d'Anthropic,
+                qui le lit pour te proposer des repères. Il ne sert pas à entraîner l'IA. Évite d'y mettre des
+                informations médicales, et sache que tu peux tout effacer à tout moment.
+                <a href="confidentialite.html">En savoir plus</a></p>
+
+                <p class="erreur" id="erreur-rythme" role="alert"></p>
+                <p class="succes" id="succes-rythme"></p>
+                <div class="actions-ligne">
+                    <button class="bouton-principal" type="submit" id="analyser-rythme">Enregistrer et analyser</button>
+                    <button class="bouton-secondaire" type="button" id="enregistrer-rythme">Enregistrer sans analyser</button>
+                    <button class="bouton-lien" type="button" id="effacer-rythme">Effacer mes réponses</button>
+                </div>
+            </form>
+
+            <div id="resultat-rythme" hidden></div>
+        </section>
+
+        <!-- COURBE DE POIDS -->
+        <section class="carte pleine" id="carte-poids" hidden>
+            <h2><i class="fa-solid fa-chart-line"></i> Évolution de mon poids</h2>
+            <div class="zone-graphique"><canvas id="graphique-poids" aria-label="Courbe de poids"></canvas></div>
+            <h3 class="petit discret">Mes pesées</h3>
+            <ul class="liste" id="liste-pesees"></ul>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section class="carte">
+            <h2><i class="fa-regular fa-bell"></i> Notifications</h2>
+            <form class="formulaire">
+                <label class="interrupteur">
+                    <span>Recevoir des rappels d'hydratation</span>
+                    <input type="checkbox" id="notifications-actives">
+                </label>
+            </form>
+            <p class="discret petit">Jamais entre 11h30 et 13h30 ni entre 18h30 et 20h (repas), ni la nuit.</p>
+            <div id="carte-push"></div>
+        </section>
+
+        <!-- DROITS RGPD -->
+        <section class="carte">
+            <h2><i class="fa-solid fa-scale-balanced"></i> Mes données et mes droits</h2>
+            <p class="petit" id="info-consentement"></p>
+            <ul class="liste">
+                <li>
+                    <div class="infos"><strong>Voir et récupérer mes données</strong>
+                        <span>Droit d'accès et de portabilité : un fichier avec tout ce qu'on a sur toi.</span></div>
+                    <button class="bouton-secondaire" id="exporter"><i class="fa-solid fa-download"></i></button>
+                </li>
+                <li>
+                    <div class="infos"><strong>Corriger mes données</strong>
+                        <span>Droit de rectification : modifie directement les champs de cette page.</span></div>
+                </li>
+                <li id="ligne-retrait-sante">
+                    <div class="infos"><strong>Retirer mon accord santé</strong>
+                        <span>Efface ton poids, ta taille et ton IMC. Le reste de l'appli continue de marcher.</span></div>
+                    <button class="bouton-secondaire" id="retirer-sante">Retirer</button>
+                </li>
+                <li>
+                    <div class="infos"><strong>Effacer mon activité</strong>
+                        <span>Supprime toutes tes activités et ton historique d'eau.</span></div>
+                    <button class="bouton-danger" id="effacer-activite"><i class="fa-solid fa-eraser"></i></button>
+                </li>
+                <li>
+                    <div class="infos"><strong>Supprimer mon compte</strong>
+                        <span>Droit à l'effacement : supprime ton compte et toutes tes données, définitivement.</span></div>
+                    <button class="bouton-danger" id="supprimer-compte"><i class="fa-solid fa-trash"></i></button>
+                </li>
+            </ul>
+            <p class="erreur" id="erreur-droits" role="alert"></p>
+            <p class="succes" id="succes-droits"></p>
+            <p class="petit discret">
+                <a href="confidentialite.html">Politique de confidentialité</a> ·
+                <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">Faire une réclamation à la CNIL</a>
+            </p>
+            <button class="bouton-lien" id="deconnexion">Me déconnecter</button>
+        </section>
+
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sante.js"></script>
+<script src="js/session.js"></script>
+<script src="js/push.js"></script>
+<script src="js/parametres.js"></script>
+</body>
+</html>

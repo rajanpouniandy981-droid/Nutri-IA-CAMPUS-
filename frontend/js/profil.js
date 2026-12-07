@@ -1,366 +1,215 @@
 // ==========================================
-// PAGE « MON PROFIL » : infos, santé, notifications, droits RGPD
+// PAGE « MON PROFIL » (consultation) : identité, résultats, historique
 // ==========================================
+// Rien n'est modifiable ici : le bouton « Modifier » mène à parametres.html.
+// Règle de l'équipe (regles/03) : on note la journée, jamais la personne,
+// et on compare seulement l'étudiant à lui-même.
 
 (async () => {
-    let { utilisateur, profil } = await Session.demarrer();
+    const { utilisateur, profil } = await Session.demarrer();
     const sb = Session.sb;
     const esc = Format.texte;
     const $ = id => document.getElementById(id);
-    let pesees = [];
-    let graphique = null;
 
-    $("email-compte").textContent = `Connecté·e avec ${utilisateur.email}`;
+    const JOURS_ANALYSES = 30;
+    const JOURS_HISTORIQUE = 7;
+    const JOURS_GRAPHIQUE = 14;
 
-    async function majProfil(champs) {
-        const { data, error } = await sb.from("profils").update(champs).eq("user_id", utilisateur.id).select().single();
-        if (error) throw error;
-        profil = data;
-        return data;
+    // ---------- Outils de dates (heure locale du téléphone) ----------
+    const debutJour = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const ajouterJours = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    const cleJour = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    const dateLongue = d => d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+
+    // ---------- En-tête ----------
+    function afficherEntete() {
+        const prenom = profil.prenom?.trim();
+        $("avatar").textContent = (prenom || utilisateur.email || "?").charAt(0).toUpperCase();
+        $("nom-profil").textContent = prenom || "Mon profil";
+        const details = [];
+        const age = Sante.age(profil.date_naissance);
+        if (age !== null) details.push(`${age} ans`);
+        const depuis = new Date(utilisateur.created_at || profil.consentement_at);
+        details.push(`Sur Nutri'IA depuis ${depuis.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}`);
+        $("details-profil").textContent = details.join(" · ");
+        $("a-completer").hidden = Boolean(prenom && profil.rythme_vie);
     }
 
-    // ---------- Informations ----------
-    const formInfos = $("form-infos");
-    function remplirInfos() {
-        formInfos.prenom.value = profil.prenom || "";
-        formInfos.date_naissance.value = profil.date_naissance || "";
-        formInfos.date_naissance.max = new Date().toISOString().slice(0, 10);
-        formInfos.sexe.value = profil.sexe || "non_precise";
+    // ---------- Chargement des données ----------
+    async function chargerDonnees() {
+        const debut = ajouterJours(debutJour(new Date()), -(JOURS_ANALYSES - 1));
+        const [eau, activites, pesee] = await Promise.all([
+            sb.from("eau").select("quantite_ml,bu_le").gte("bu_le", debut.toISOString()),
+            sb.from("activites").select("type,debut,duree_min,distance_km,intensite").gte("debut", debut.toISOString()),
+            profil.consentement_sante_at
+                ? sb.from("pesees").select("poids_kg").order("mesure_le", { ascending: false }).limit(1)
+                : Promise.resolve({ data: [] }),
+        ]);
+        const erreur = eau.error || activites.error;
+        if (erreur) throw new Error("Impossible de charger ton historique : " + erreur.message);
+        const poids = pesee.data?.[0] ? Number(pesee.data[0].poids_kg) : null;
+        return { eau: eau.data, activites: activites.data, poids, debut };
     }
 
-    formInfos.addEventListener("submit", async e => {
-        e.preventDefault();
-        $("erreur-infos").textContent = $("succes-infos").textContent = "";
-        try {
-            await majProfil({
-                prenom: formInfos.prenom.value.trim() || null,
-                date_naissance: formInfos.date_naissance.value || null,
-                sexe: formInfos.sexe.value,
-            });
-            $("succes-infos").textContent = "C'est enregistré !";
-        } catch (err) {
-            $("erreur-infos").textContent = "Erreur : " + err.message;
+    // Une ligne par jour, du plus récent au plus ancien
+    function construireJours({ eau, activites, poids, debut }) {
+        const jours = new Map();
+        for (let d = debutJour(new Date()); d >= debut; d = ajouterJours(d, -1)) {
+            jours.set(cleJour(d), { date: d, bu: 0, activites: [] });
         }
-    });
-
-    // ---------- Rythme de vie ----------
-    const formRythme = $("form-rythme");
-    const CHAMPS_RYTHME = ["semaine", "deplacements", "repas", "energie", "gouts", "pas_aimes", "envies"];
-
-    function lireReponses() {
-        return Object.fromEntries(CHAMPS_RYTHME.map(c => [c, formRythme[c].value.trim()]));
+        eau.forEach(e => {
+            const j = jours.get(cleJour(new Date(e.bu_le)));
+            if (j) j.bu += e.quantite_ml;
+        });
+        activites.forEach(a => {
+            const j = jours.get(cleJour(new Date(a.debut)));
+            if (j) j.activites.push(a);
+        });
+        const aujourdhui = cleJour(new Date());
+        return [...jours.values()].map(j => {
+            const besoin = Sante.besoinEauMl(poids, j.activites, j.date);
+            const minutes = j.activites.reduce((t, a) => t + a.duree_min, 0);
+            const pct = Math.round(j.bu / besoin * 100);
+            return {
+                ...j,
+                besoin,
+                minutes,
+                pct,
+                suivi: j.bu > 0 || j.activites.length > 0,
+                enCours: cleJour(j.date) === aujourdhui,
+                // Score : l'hydratation (100 max) compte le plus, l'activité donne un bonus (30 max)
+                score: Math.min(pct, 100) + Math.min(minutes, 60) / 2,
+            };
+        });
     }
 
-    function remplirRythme() {
-        const reponses = profil.rythme_vie || {};
-        CHAMPS_RYTHME.forEach(c => { formRythme[c].value = reponses[c] || ""; });
-        afficherAnalyse();
+    // ---------- Chiffres sur 30 jours ----------
+    function afficherChiffres(jours) {
+        const suivis = jours.filter(j => j.suivi);
+        const activites = jours.flatMap(j => j.activites);
+        const eauMoyenne = suivis.length ? suivis.reduce((t, j) => t + j.bu, 0) / suivis.length : 0;
+        const objectifsAtteints = suivis.filter(j => j.pct >= 100).length;
+        const km = activites.reduce((t, a) => t + Number(a.distance_km || 0), 0);
+        const minutes = activites.reduce((t, a) => t + a.duree_min, 0);
+        $("chiffres-30j").innerHTML = `
+            <div class="chiffre"><span>📅 Jours suivis</span><strong>${suivis.length}</strong></div>
+            <div class="chiffre"><span>💧 Eau par jour suivi</span><strong>${suivis.length ? Format.litres(eauMoyenne) : "—"}</strong></div>
+            <div class="chiffre"><span>🎯 Objectifs d'eau atteints</span><strong>${objectifsAtteints}</strong></div>
+            <div class="chiffre"><span>🏅 Activités</span><strong>${activites.length}</strong></div>
+            <div class="chiffre"><span>⏱️ Temps actif</span><strong>${Format.duree(minutes)}</strong></div>
+            <div class="chiffre"><span>📍 Distance</span><strong>${Format.km(km)}</strong></div>`;
     }
 
-    function afficherAnalyse() {
-        const zone = $("resultat-rythme");
-        const a = profil.analyse_rythme;
-        zone.hidden = !a;
-        if (!a) return;
-        const date = new Date(profil.analyse_rythme_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
-        zone.className = "resultat-rythme";
-        zone.innerHTML = `
-            <h3>Ce que j'ai compris de ta semaine</h3>
-            <p>${esc(a.resume)}</p>
-            ${a.besoins?.length ? `<h3>Tes besoins</h3><ul>${a.besoins.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
-            ${a.reperes?.length ? `<h3>Des repères pour cette semaine</h3>
-                <ul class="reperes">${a.reperes.map(r => `<li><strong>${esc(r.titre)}</strong>${esc(r.detail)}</li>`).join("")}</ul>` : ""}
-            ${a.orientation ? `<div class="note-bienveillante">${esc(a.orientation)}</div>` : ""}
-            <p class="petit discret">Analyse du ${esc(date)}, faite par une IA à partir de tes réponses : elle peut
-            se tromper ou mal comprendre. Ce sont des repères, pas un régime ni un avis médical. Si quelque chose
-            ne te ressemble pas, corrige tes réponses et relance l'analyse.</p>`;
-    }
-
-    async function enregistrerRythme(avecAnalyse) {
-        $("erreur-rythme").textContent = $("succes-rythme").textContent = "";
-        const reponses = lireReponses();
-        const boutons = formRythme.querySelectorAll("button");
-        boutons.forEach(b => { b.disabled = true; });
-        try {
-            if (!avecAnalyse) {
-                await majProfil({ rythme_vie: reponses });
-                $("succes-rythme").textContent = "Tes réponses sont enregistrées.";
-                return;
-            }
-            $("succes-rythme").textContent = "Analyse en cours, ça prend une vingtaine de secondes…";
-            const reponse = await fetch(`${NUTRI_CONFIG.API_BASE}/profil/analyse`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: `Bearer ${await Session.jeton()}` },
-                body: JSON.stringify({ reponses }),
-            }).catch(() => null);
-            if (!reponse) throw new Error("Le serveur ne répond pas. Il se réveille peut-être : réessaie dans une minute.");
-            if (!reponse.ok) {
-                const err = await reponse.json().catch(() => ({}));
-                throw new Error(err.detail || `Erreur serveur (${reponse.status})`);
-            }
-            const analyse = await reponse.json();
-            await majProfil({ rythme_vie: reponses, analyse_rythme: analyse, analyse_rythme_at: new Date().toISOString() });
-            $("succes-rythme").textContent = "";
-            afficherAnalyse();
-            $("resultat-rythme").scrollIntoView({ behavior: "smooth", block: "start" });
-        } catch (err) {
-            $("succes-rythme").textContent = "";
-            $("erreur-rythme").textContent = err.message;
-        } finally {
-            boutons.forEach(b => { b.disabled = false; });
+    // ---------- Meilleure journée / journée à améliorer ----------
+    function resumeJournee(j) {
+        const lignes = [`<li><i class="fa-solid fa-droplet"></i> ${Format.litres(j.bu)} bus sur ${Format.litres(j.besoin)} conseillés (${j.pct} %)</li>`];
+        if (j.activites.length) {
+            const types = [...new Set(j.activites.map(a => a.type))].map(esc).join(", ");
+            lignes.push(`<li><i class="fa-solid fa-person-running"></i> ${types} · ${Format.duree(j.minutes)}</li>`);
+        } else {
+            lignes.push(`<li><i class="fa-solid fa-person-running"></i> Pas d'activité notée</li>`);
         }
+        return `<p class="date-journee">${esc(dateLongue(j.date))}</p><ul class="detail-journee">${lignes.join("")}</ul>`;
     }
 
-    formRythme.addEventListener("submit", e => {
-        e.preventDefault();
-        enregistrerRythme(true);
-    });
-    $("enregistrer-rythme").addEventListener("click", () => enregistrerRythme(false));
-    $("effacer-rythme").addEventListener("click", async () => {
-        if (!confirm("Effacer tes réponses et l'analyse ?")) return;
-        try {
-            await majProfil({ rythme_vie: null, analyse_rythme: null, analyse_rythme_at: null });
-            remplirRythme();
-            $("succes-rythme").textContent = "Tes réponses ont été effacées.";
-        } catch (err) {
-            $("erreur-rythme").textContent = "Erreur : " + err.message;
-        }
-    });
-
-    // ---------- Santé ----------
-    async function chargerPesees() {
-        const { data } = await sb.from("pesees").select("*").order("mesure_le", { ascending: true });
-        pesees = data || [];
+    function conseilJournee(j) {
+        if (j.pct < 60) return "Ce jour-là, l'eau a manqué. Une gourde posée sur la table, bien en vue, aide souvent à y penser.";
+        if (j.pct < 100) return "Il manquait un peu d'eau pour atteindre l'objectif : un grand verre en fin d'après-midi aurait suffi.";
+        return "Une journée plus calme côté activité. Même 20 minutes de marche entre deux cours, ça compte.";
     }
 
-    function dernierPoids() {
-        return pesees.length ? Number(pesees[pesees.length - 1].poids_kg) : null;
-    }
-
-    function afficherSante() {
-        const zone = $("sante-contenu");
-        $("ligne-retrait-sante").hidden = !profil.consentement_sante_at;
-
-        if (!profil.consentement_sante_at) {
-            $("carte-poids").hidden = true;
-            zone.innerHTML = `
-                <p>Pour enregistrer ton <strong>poids</strong> et ta <strong>taille</strong> et calculer ton <strong>IMC</strong>,
-                ton accord est nécessaire : ce sont des données de santé.</p>
-                <p class="discret petit">Elles servent uniquement à personnaliser la quantité d'eau conseillée et à estimer
-                les calories de tes activités. Tu pourras retirer ton accord quand tu veux.</p>
-                <button class="bouton-principal" id="activer-sante">J'accepte, activer le suivi santé</button>`;
-            $("activer-sante").addEventListener("click", async () => {
-                await majProfil({ consentement_sante_at: new Date().toISOString() });
-                afficherTout();
-            });
+    function afficherJourneesCles(jours) {
+        // Seulement les journées terminées, où quelque chose a été noté
+        const terminees = jours.filter(j => j.suivi && !j.enCours);
+        const meilleure = $("meilleure-journee"), aAmeliorer = $("journee-a-ameliorer");
+        if (terminees.length < 2) {
+            const msg = `<p class="discret">Note ton eau et tes activités pendant quelques jours dans
+                <a href="activite.html">Ma journée</a> : on pourra alors comparer tes journées.</p>`;
+            meilleure.innerHTML = aAmeliorer.innerHTML = msg;
             return;
         }
-
-        const poids = dernierPoids();
-        const valeurImc = Sante.imc(poids, profil.taille_cm);
-        const age = Sante.age(profil.date_naissance);
-        const blocImc = !profil.afficher_imc ? `<p class="discret petit">IMC masqué.</p>`
-            : valeurImc == null ? `<p class="discret petit">Renseigne ta taille et ton poids pour voir ton IMC.</p>`
-            : `
-                <div><span class="discret petit">Mon IMC</span>
-                    <div class="imc-valeur">${valeurImc.toLocaleString("fr-FR")}</div>
-                    <p class="petit">${Sante.repereImc(valeurImc)}${age !== null && age < 18 ? " (pour les moins de 18 ans, ce repère adulte ne s'applique pas)" : ""}.</p>
-                </div>
-                <div class="note-bienveillante">
-                    L'IMC est un repère statistique : il ne tient compte ni des muscles, ni de la morphologie, et il ne dit rien
-                    de ta valeur. Pour toute question sur ton corps ou ton alimentation, tu peux en parler au service de santé
-                    universitaire ou à <a href="https://www.filsantejeunes.com" target="_blank" rel="noopener">Fil Santé Jeunes</a>
-                    (0 800 235 236, gratuit et anonyme).
-                </div>`;
-
-        zone.innerHTML = `
-            <form class="formulaire" id="form-sante">
-                <div class="ligne-champs">
-                    <label>Taille (cm)
-                        <input type="number" name="taille_cm" min="100" max="250" step="0.5" inputmode="decimal" value="${profil.taille_cm ?? ""}">
-                    </label>
-                    <label>Poids du jour (kg)
-                        <input type="number" name="poids_kg" min="25" max="300" step="0.1" inputmode="decimal" placeholder="${poids ?? ""}">
-                    </label>
-                </div>
-                <p class="erreur" id="erreur-sante" role="alert"></p>
-                <p class="succes" id="succes-sante"></p>
-                <button class="bouton-principal" type="submit">Enregistrer</button>
-            </form>
-            <div class="chiffres" style="grid-template-columns: 1fr 1fr; margin: 14px 0">
-                <div class="chiffre"><span>⚖️ Dernier poids</span><strong>${poids ? Format.nombre(poids) + " kg" : "—"}</strong></div>
-                <div class="chiffre"><span>💧 Eau conseillée / jour</span><strong>${Format.litres(Sante.besoinEauMl(poids, []))}</strong></div>
-            </div>
-            ${blocImc}
-            <form class="formulaire" style="margin-top: 12px">
-                <label class="interrupteur"><span>Afficher mon IMC</span>
-                    <input type="checkbox" id="afficher-imc" ${profil.afficher_imc ? "checked" : ""}>
-                </label>
-            </form>`;
-
-        $("afficher-imc").addEventListener("change", async e => {
-            await majProfil({ afficher_imc: e.target.checked });
-            afficherSante();
-        });
-
-        $("form-sante").addEventListener("submit", async e => {
-            e.preventDefault();
-            const f = e.target;
-            $("erreur-sante").textContent = $("succes-sante").textContent = "";
-            try {
-                const taille = f.taille_cm.value ? Number(f.taille_cm.value) : null;
-                if (taille !== Number(profil.taille_cm ?? null)) await majProfil({ taille_cm: taille });
-                if (f.poids_kg.value) {
-                    const { error } = await sb.from("pesees").insert({ poids_kg: Number(f.poids_kg.value) });
-                    if (error) throw error;
-                    await chargerPesees();
-                }
-                afficherTout();
-                $("succes-sante").textContent = "C'est enregistré !";
-            } catch (err) {
-                $("erreur-sante").textContent = "Erreur : " + err.message;
-            }
-        });
-
-        afficherCourbe();
+        const tri = [...terminees].sort((a, b) => b.score - a.score);
+        const top = tri[0], bas = tri[tri.length - 1];
+        meilleure.innerHTML = resumeJournee(top) + `<p class="petit">C'est ta journée la plus complète du mois. Qu'est-ce qui l'a rendue plus facile ?</p>`;
+        aAmeliorer.innerHTML = resumeJournee(bas) + `<p class="petit">${conseilJournee(bas)}</p>`;
     }
 
-    function afficherCourbe() {
-        $("carte-poids").hidden = pesees.length === 0;
-        if (!pesees.length) return;
-
-        const liste = [...pesees].reverse();
-        $("liste-pesees").innerHTML = liste.map(p => `
-            <li>
-                <div class="icone-ronde"><i class="fa-solid fa-weight-scale"></i></div>
-                <div class="infos"><strong>${Format.nombre(Number(p.poids_kg))} kg</strong>
-                    <span>${esc(new Date(p.mesure_le).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" }))}</span></div>
-                <button class="supprimer" data-pesee="${p.id}" aria-label="Supprimer cette pesée"><i class="fa-solid fa-trash"></i></button>
-            </li>`).join("");
-        $("liste-pesees").querySelectorAll("[data-pesee]").forEach(btn => btn.addEventListener("click", async () => {
-            if (!confirm("Supprimer cette pesée ?")) return;
-            await sb.from("pesees").delete().eq("id", Number(btn.dataset.pesee));
-            await chargerPesees();
-            afficherTout();
-        }));
-
+    // ---------- Graphique d'hydratation ----------
+    function afficherGraphique(jours) {
         if (typeof Chart === "undefined") return;
-        if (graphique) graphique.destroy();
-        graphique = new Chart($("graphique-poids"), {
-            type: "line",
+        const derniers = jours.slice(0, JOURS_GRAPHIQUE).reverse();
+        new Chart($("graphique-eau"), {
+            type: "bar",
             data: {
-                labels: pesees.map(p => new Date(p.mesure_le).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })),
+                labels: derniers.map(j => j.date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })),
                 datasets: [{
-                    label: "Poids (kg)",
-                    data: pesees.map(p => Number(p.poids_kg)),
-                    borderColor: "#4D9477",
-                    backgroundColor: "rgba(77, 148, 119, 0.12)",
-                    fill: true,
-                    tension: 0.3,
-                    pointRadius: 4,
+                    label: "Objectif d'eau atteint (%)",
+                    data: derniers.map(j => j.suivi ? Math.min(j.pct, 150) : 0),
+                    backgroundColor: derniers.map(j => j.pct >= 100 ? "#4D9477" : "#9CC9B2"),
+                    borderRadius: 6,
+                    maxBarThickness: 28,
                 }],
             },
             options: {
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
-                scales: { x: { grid: { display: false } } },
+                scales: {
+                    y: { beginAtZero: true, suggestedMax: 100, ticks: { callback: v => v + " %" } },
+                    x: { grid: { display: false } },
+                },
             },
         });
     }
 
-    // ---------- Notifications ----------
-    $("notifications-actives").addEventListener("change", async e => {
-        await majProfil({ notifications_actives: e.target.checked });
-    });
-
-    // ---------- Droits RGPD ----------
-    function afficherConsentement() {
-        const date = d => new Date(d).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
-        $("info-consentement").innerHTML = `Accord donné le ${esc(date(profil.consentement_at))}
-            (version ${esc(profil.consentement_version)}).
-            ${profil.consentement_sante_at ? `Accord santé donné le ${esc(date(profil.consentement_sante_at))}.` : "Pas d'accord santé."}`;
+    // ---------- Historique des 7 derniers jours ----------
+    function afficherHistorique(jours) {
+        $("historique").innerHTML = jours.slice(0, JOURS_HISTORIQUE).map(j => {
+            const infos = [`${Format.litres(j.bu)} / ${Format.litres(j.besoin)}`];
+            if (j.activites.length) infos.push(`${j.activites.length} activité${j.activites.length > 1 ? "s" : ""} · ${Format.duree(j.minutes)}`);
+            const titre = j.enCours ? "Aujourd'hui" : dateLongue(j.date);
+            return `
+                <li>
+                    <div class="icone-ronde"><i class="fa-solid ${j.pct >= 100 ? "fa-check" : "fa-droplet"}"></i></div>
+                    <div class="infos">
+                        <strong>${esc(titre.charAt(0).toUpperCase() + titre.slice(1))}</strong>
+                        <span>${j.suivi ? infos.map(esc).join(" · ") : "Rien de noté"}</span>
+                        <div class="mini-jauge"><div style="width: ${Math.min(j.pct, 100)}%"></div></div>
+                    </div>
+                </li>`;
+        }).join("");
     }
 
-    function message(texte, erreur = false) {
-        $("erreur-droits").textContent = erreur ? texte : "";
-        $("succes-droits").textContent = erreur ? "" : texte;
+    // ---------- Rythme de vie (lecture seule) ----------
+    function afficherRythme() {
+        const a = profil.analyse_rythme;
+        if (!a) {
+            $("rythme-vue").innerHTML = `<p class="discret">${profil.rythme_vie
+                ? "Tes réponses sont enregistrées, mais pas encore analysées."
+                : "Tu n'as pas encore décrit ta semaine."}
+                <a href="parametres.html#carte-rythme">${profil.rythme_vie ? "Lancer l'analyse" : "Le faire maintenant"}</a></p>`;
+            return;
+        }
+        $("rythme-vue").innerHTML = `
+            <div class="resultat-rythme sans-bordure">
+                <p>${esc(a.resume)}</p>
+                ${a.reperes?.length ? `<h3>Mes repères</h3>
+                    <ul class="reperes">${a.reperes.map(r => `<li><strong>${esc(r.titre)}</strong>${esc(r.detail)}</li>`).join("")}</ul>` : ""}
+                <p class="petit discret">Analyse faite par une IA le
+                ${esc(new Date(profil.analyse_rythme_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }))} :
+                elle peut se tromper. <a href="parametres.html#carte-rythme">Modifier mes réponses</a></p>
+            </div>`;
     }
-
-    $("exporter").addEventListener("click", async () => {
-        const tables = ["profils", "pesees", "activites", "eau", "push_abonnements"];
-        const resultats = await Promise.all(tables.map(t => sb.from(t).select("*")));
-        const erreur = resultats.find(r => r.error);
-        if (erreur) return message("Erreur : " + erreur.error.message, true);
-        const exportJson = {
-            exporte_le: new Date().toISOString(),
-            compte: { id: utilisateur.id, email: utilisateur.email, cree_le: utilisateur.created_at },
-            ...Object.fromEntries(tables.map((t, i) => [t, resultats[i].data])),
-        };
-        const lien = document.createElement("a");
-        lien.href = URL.createObjectURL(new Blob([JSON.stringify(exportJson, null, 2)], { type: "application/json" }));
-        lien.download = `mes-donnees-nutri-ia-${new Date().toISOString().slice(0, 10)}.json`;
-        // Firefox/Safari : le lien doit être dans la page, et l'URL rester valide le temps du téléchargement
-        document.body.appendChild(lien);
-        lien.click();
-        lien.remove();
-        setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
-        message("Fichier téléchargé.");
-    });
-
-    $("retirer-sante").addEventListener("click", async () => {
-        if (!confirm("Retirer ton accord ? Ton poids, ta taille et ton historique de pesées seront effacés.")) return;
-        try {
-            const { error } = await sb.from("pesees").delete().eq("user_id", utilisateur.id);
-            if (error) throw error;
-            await majProfil({ consentement_sante_at: null, taille_cm: null });
-            pesees = [];
-            afficherTout();
-            message("Accord retiré et données de santé effacées.");
-        } catch (err) {
-            message("Erreur : " + err.message, true);
-        }
-    });
-
-    $("effacer-activite").addEventListener("click", async () => {
-        if (!confirm("Effacer toutes tes activités et ton historique d'eau ? C'est définitif.")) return;
-        const r = await Promise.all([
-            sb.from("activites").delete().eq("user_id", utilisateur.id),
-            sb.from("eau").delete().eq("user_id", utilisateur.id),
-        ]);
-        const erreur = r.find(x => x.error);
-        message(erreur ? "Erreur : " + erreur.error.message : "Activités et historique d'eau effacés.", !!erreur);
-    });
-
-    $("supprimer-compte").addEventListener("click", async () => {
-        const saisie = prompt("Cette action supprime ton compte et TOUTES tes données, sans retour possible.\nÉcris SUPPRIMER pour confirmer :");
-        if (saisie !== "SUPPRIMER") return;
-        try {
-            await Push.desactiver().catch(() => {});
-            const reponse = await fetch(`${NUTRI_CONFIG.API_BASE}/compte`, {
-                method: "DELETE",
-                headers: { Authorization: `Bearer ${await Session.jeton()}` },
-            });
-            if (!reponse.ok) throw new Error((await reponse.json().catch(() => ({}))).detail || `Erreur ${reponse.status}`);
-            await sb.auth.signOut();
-            alert("Ton compte et toutes tes données ont été supprimés. À bientôt !");
-            location.href = "index.html";
-        } catch (err) {
-            message("Erreur : " + err.message, true);
-        }
-    });
-
-    $("deconnexion").addEventListener("click", Session.deconnexion);
 
     // ---------- Démarrage ----------
-    function afficherTout() {
-        remplirInfos();
-        remplirRythme();
-        afficherSante();
-        afficherConsentement();
-        $("notifications-actives").checked = profil.notifications_actives;
+    afficherEntete();
+    afficherRythme();
+    try {
+        const jours = construireJours(await chargerDonnees());
+        afficherChiffres(jours);
+        afficherJourneesCles(jours);
+        afficherGraphique(jours);
+        afficherHistorique(jours);
+    } catch (err) {
+        $("chiffres-30j").innerHTML = `<p class="erreur">${esc(err.message)}</p>`;
     }
-
-    if (profil.consentement_sante_at) await chargerPesees();
-    afficherTout();
-    Push.brancherCarte($("carte-push"));
 })();
