@@ -58,14 +58,6 @@
                         </select>
                     </label>
                 </div>
-                <label>Niveau d'activité habituel
-                    <select name="niveau_activite">
-                        <option value="sedentaire">Sédentaire : surtout assis·e</option>
-                        <option value="leger">Léger : je marche un peu chaque jour</option>
-                        <option value="actif">Actif : sport 2 à 3 fois par semaine</option>
-                        <option value="tres_actif">Très actif : sport presque tous les jours</option>
-                    </select>
-                </label>
                 <p class="discret petit">Tous les champs sont facultatifs. Ils servent seulement à personnaliser tes conseils.</p>
                 <p class="erreur" id="erreur-infos" role="alert"></p>
                 <p class="succes" id="succes-infos"></p>
@@ -77,6 +69,58 @@
         <section class="carte" id="carte-sante">
             <h2><i class="fa-solid fa-heart-pulse"></i> Ma santé</h2>
             <div id="sante-contenu"></div>
+        </section>
+
+        <!-- RYTHME DE VIE -->
+        <section class="carte pleine" id="carte-rythme">
+            <h2><i class="fa-solid fa-calendar-week"></i> Mon rythme de vie</h2>
+            <p>Ici, pas de cases à cocher : raconte ta semaine avec tes mots. Plus tu donnes de détails
+            (horaires, déplacements, repas, fatigue…), plus les repères proposés colleront à ta vraie vie.
+            Tu peux répondre en quelques lignes et revenir compléter plus tard.<sup>*</sup></p>
+
+            <form class="formulaire" id="form-rythme">
+                <label>À quoi ressemble une semaine normale pour toi ?
+                    <span class="aide">Tes cours, ton job étudiant si tu en as un, tes horaires. Tu passes la journée plutôt assis·e, debout, en mouvement ?</span>
+                    <textarea name="semaine" rows="4" maxlength="1500" placeholder="Ex. : cours de 8h à 17h du lundi au jeudi, presque toujours assis. Le samedi je travaille en caisse, debout de 9h à 16h."></textarea>
+                </label>
+                <label>Comment tu te déplaces, et quelle place prend le sport ?
+                    <span class="aide">Bus, voiture, marche, vélo… Le sport que tu fais, à quelle fréquence, et si tu aimerais en faire plus ou moins.</span>
+                    <textarea name="deplacements" rows="3" maxlength="1500" placeholder="Ex. : 40 min de car le matin et le soir. Foot le mercredi soir, et un peu de marche le week-end."></textarea>
+                </label>
+                <label>Comment se passent tes repas ?
+                    <span class="aide">Où tu manges (CROUS, chez toi, sur le pouce), à quelle heure, s'il t'arrive d'en sauter, si tu cuisines, ton budget.</span>
+                    <textarea name="repas" rows="4" maxlength="1500" placeholder="Ex. : pas de petit-déjeuner en semaine, je n'ai pas le temps. Le midi au CROUS, le soir je cuisine des pâtes ou du riz. Budget serré en fin de mois."></textarea>
+                </label>
+                <label>Ton sommeil et ton énergie
+                    <span class="aide">À quelle heure tu te couches et tu te lèves, les moments de coup de barre, les jours les plus durs.</span>
+                    <textarea name="energie" rows="3" maxlength="1500" placeholder="Ex. : couché vers 1h, levé à 6h30. Gros coup de fatigue vers 15h, surtout le jeudi."></textarea>
+                </label>
+                <label>Ce que tu aimes manger, et ce que tu évites
+                    <span class="aide">Tes plats préférés, ce que tu ne manges pas (par goût, conviction, religion…). Pour une allergie ou une maladie, l'avis d'un médecin reste indispensable.</span>
+                    <textarea name="gouts" rows="3" maxlength="1500" placeholder="Ex. : j'adore le cari et les bouchons, je n'aime pas le poisson. Je ne mange pas de porc."></textarea>
+                </label>
+                <label>Qu'est-ce que tu aimerais changer ?
+                    <span class="aide">Tenir l'après-midi sans coup de barre, manger plus varié, dépenser moins… Il n'y a pas de mauvaise réponse.</span>
+                    <textarea name="envies" rows="3" maxlength="1500" placeholder="Ex. : arriver à prendre quelque chose le matin, et arrêter de grignoter devant l'ordi le soir."></textarea>
+                </label>
+
+                <p class="note-donnees"><sup>*</sup> Ce que tu écris est enregistré dans ton compte, comme le reste de
+                ton profil : aucun autre utilisateur ne peut le lire, et l'équipe n'accède à la base que pour la
+                maintenance technique. Quand tu demandes l'analyse, ton texte est envoyé à Claude, l'IA d'Anthropic,
+                qui le lit pour te proposer des repères. Il ne sert pas à entraîner l'IA. Évite d'y mettre des
+                informations médicales, et sache que tu peux tout effacer à tout moment.
+                <a href="confidentialite.html">En savoir plus</a></p>
+
+                <p class="erreur" id="erreur-rythme" role="alert"></p>
+                <p class="succes" id="succes-rythme"></p>
+                <div class="actions-ligne">
+                    <button class="bouton-principal" type="submit" id="analyser-rythme">Enregistrer et analyser</button>
+                    <button class="bouton-secondaire" type="button" id="enregistrer-rythme">Enregistrer sans analyser</button>
+                    <button class="bouton-lien" type="button" id="effacer-rythme">Effacer mes réponses</button>
+                </div>
+            </form>
+
+            <div id="resultat-rythme" hidden></div>
         </section>
 
         <!-- COURBE DE POIDS -->

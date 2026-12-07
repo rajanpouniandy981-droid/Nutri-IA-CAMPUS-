@@ -406,3 +406,53 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 @media (max-width: 380px) {
     .ligne-champs { grid-template-columns: 1fr; }
 }
+
+/* ---------- Rythme de vie (questionnaire écrit) ---------- */
+.formulaire textarea {
+    font: inherit;
+    font-weight: 400;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text);
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    line-height: 1.45;
+}
+
+.formulaire textarea:focus {
+    outline: 2px solid var(--jade-dark);
+    outline-offset: 1px;
+}
+
+.formulaire .aide {
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.4;
+}
+
+.note-donnees {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 4px 0 0;
+    padding: 12px 14px;
+    background: var(--cream);
+    border-radius: 12px;
+}
+
+.resultat-rythme {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.resultat-rythme h3 { font-size: 16px; color: var(--deep-green); margin: 16px 0 8px; }
+.resultat-rythme h3:first-child { margin-top: 0; }
+.resultat-rythme ul { margin: 0; padding-left: 20px; line-height: 1.55; }
+.resultat-rythme .reperes { list-style: none; padding: 0; display: grid; gap: 10px; }
+.resultat-rythme .reperes li { background: var(--cream); border-radius: 12px; padding: 12px 14px; }
+.resultat-rythme .reperes strong { display: block; color: var(--deep-green); margin-bottom: 2px; }

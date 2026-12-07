@@ -26,7 +26,6 @@
         formInfos.date_naissance.value = profil.date_naissance || "";
         formInfos.date_naissance.max = new Date().toISOString().slice(0, 10);
         formInfos.sexe.value = profil.sexe || "non_precise";
-        formInfos.niveau_activite.value = profil.niveau_activite || "leger";
     }
 
     formInfos.addEventListener("submit", async e => {
@@ -37,11 +36,94 @@
                 prenom: formInfos.prenom.value.trim() || null,
                 date_naissance: formInfos.date_naissance.value || null,
                 sexe: formInfos.sexe.value,
-                niveau_activite: formInfos.niveau_activite.value,
             });
             $("succes-infos").textContent = "C'est enregistré !";
         } catch (err) {
             $("erreur-infos").textContent = "Erreur : " + err.message;
+        }
+    });
+
+    // ---------- Rythme de vie ----------
+    const formRythme = $("form-rythme");
+    const CHAMPS_RYTHME = ["semaine", "deplacements", "repas", "energie", "gouts", "envies"];
+
+    function lireReponses() {
+        return Object.fromEntries(CHAMPS_RYTHME.map(c => [c, formRythme[c].value.trim()]));
+    }
+
+    function remplirRythme() {
+        const reponses = profil.rythme_vie || {};
+        CHAMPS_RYTHME.forEach(c => { formRythme[c].value = reponses[c] || ""; });
+        afficherAnalyse();
+    }
+
+    function afficherAnalyse() {
+        const zone = $("resultat-rythme");
+        const a = profil.analyse_rythme;
+        zone.hidden = !a;
+        if (!a) return;
+        const date = new Date(profil.analyse_rythme_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+        zone.className = "resultat-rythme";
+        zone.innerHTML = `
+            <h3>Ce que j'ai compris de ta semaine</h3>
+            <p>${esc(a.resume)}</p>
+            ${a.besoins?.length ? `<h3>Tes besoins</h3><ul>${a.besoins.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
+            ${a.reperes?.length ? `<h3>Des repères pour cette semaine</h3>
+                <ul class="reperes">${a.reperes.map(r => `<li><strong>${esc(r.titre)}</strong>${esc(r.detail)}</li>`).join("")}</ul>` : ""}
+            ${a.orientation ? `<div class="note-bienveillante">${esc(a.orientation)}</div>` : ""}
+            <p class="petit discret">Analyse du ${esc(date)}, faite par une IA à partir de tes réponses : elle peut
+            se tromper ou mal comprendre. Ce sont des repères, pas un régime ni un avis médical. Si quelque chose
+            ne te ressemble pas, corrige tes réponses et relance l'analyse.</p>`;
+    }
+
+    async function enregistrerRythme(avecAnalyse) {
+        $("erreur-rythme").textContent = $("succes-rythme").textContent = "";
+        const reponses = lireReponses();
+        const boutons = formRythme.querySelectorAll("button");
+        boutons.forEach(b => { b.disabled = true; });
+        try {
+            if (!avecAnalyse) {
+                await majProfil({ rythme_vie: reponses });
+                $("succes-rythme").textContent = "Tes réponses sont enregistrées.";
+                return;
+            }
+            $("succes-rythme").textContent = "Analyse en cours, ça prend une vingtaine de secondes…";
+            const reponse = await fetch(`${NUTRI_CONFIG.API_BASE}/profil/analyse`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${await Session.jeton()}` },
+                body: JSON.stringify({ reponses }),
+            }).catch(() => null);
+            if (!reponse) throw new Error("Le serveur ne répond pas. Il se réveille peut-être : réessaie dans une minute.");
+            if (!reponse.ok) {
+                const err = await reponse.json().catch(() => ({}));
+                throw new Error(err.detail || `Erreur serveur (${reponse.status})`);
+            }
+            const analyse = await reponse.json();
+            await majProfil({ rythme_vie: reponses, analyse_rythme: analyse, analyse_rythme_at: new Date().toISOString() });
+            $("succes-rythme").textContent = "";
+            afficherAnalyse();
+            $("resultat-rythme").scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (err) {
+            $("succes-rythme").textContent = "";
+            $("erreur-rythme").textContent = err.message;
+        } finally {
+            boutons.forEach(b => { b.disabled = false; });
+        }
+    }
+
+    formRythme.addEventListener("submit", e => {
+        e.preventDefault();
+        enregistrerRythme(true);
+    });
+    $("enregistrer-rythme").addEventListener("click", () => enregistrerRythme(false));
+    $("effacer-rythme").addEventListener("click", async () => {
+        if (!confirm("Effacer tes réponses et l'analyse ?")) return;
+        try {
+            await majProfil({ rythme_vie: null, analyse_rythme: null, analyse_rythme_at: null });
+            remplirRythme();
+            $("succes-rythme").textContent = "Tes réponses ont été effacées.";
+        } catch (err) {
+            $("erreur-rythme").textContent = "Erreur : " + err.message;
         }
     });
 
@@ -272,6 +354,7 @@
     // ---------- Démarrage ----------
     function afficherTout() {
         remplirInfos();
+        remplirRythme();
         afficherSante();
         afficherConsentement();
         $("notifications-actives").checked = profil.notifications_actives;
