@@ -46,8 +46,12 @@ window.Push = (() => {
 
         const reg = await enregistrerServiceWorker();
         await navigator.serviceWorker.ready;
-        const reponse = await fetch(`${cfg.API_BASE}/push/cle-publique`);
-        if (!reponse.ok) throw new Error("Le serveur des notifications ne répond pas.");
+        const reponse = await fetch(`${cfg.API_BASE}/push/cle-publique`).catch(() => null);
+        if (!reponse) throw new Error("Le serveur ne répond pas. Il se réveille peut-être : réessaie dans une minute.");
+        if (!reponse.ok) {
+            const err = await reponse.json().catch(() => ({}));
+            throw new Error(err.detail || "Le serveur des notifications ne répond pas.");
+        }
         const { cle } = await reponse.json();
 
         const abo = await reg.pushManager.subscribe({

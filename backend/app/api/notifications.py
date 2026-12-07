@@ -50,7 +50,11 @@ def _peut_notifier(maintenant: datetime) -> bool:
 
 @router.get("/push/cle-publique")
 def cle_publique():
-    return {"cle": push_service.cle_publique()}
+    try:
+        return {"cle": push_service.cle_publique()}
+    except RuntimeError:
+        # Clés VAPID absentes du serveur : réponse propre plutôt qu'un plantage (erreur 500)
+        raise HTTPException(503, "Les rappels ne sont pas encore activés sur le serveur. Réessaie plus tard.")
 
 
 @router.post("/push/test")
