@@ -70,6 +70,29 @@ create table if not exists public.eau (
 );
 create index if not exists eau_user_date on public.eau (user_id, bu_le desc);
 
+-- ---------- COURSES ET RÉSERVE ----------
+-- Un produit proposé par l'IA, puis gardé (liste de courses) ou écarté,
+-- puis rangé dans la réserve une fois acheté. Les prix sont des estimations.
+create table if not exists public.courses (
+    id            bigint generated always as identity primary key,
+    user_id       uuid not null default auth.uid() references auth.users (id) on delete cascade,
+    nom           text not null check (char_length(nom) between 1 and 80),
+    recherche     text check (char_length(recherche) <= 80),      -- mots-clés pour trouver la photo
+    quantite      text check (char_length(quantite) <= 40),
+    prix_estime   numeric(6, 2) check (prix_estime >= 0),
+    rayon         text check (char_length(rayon) <= 40),
+    rangement     text not null default 'placard' check (rangement in ('placard', 'frigo', 'congelateur')),
+    raison        text check (char_length(raison) <= 300),
+    image_url     text check (char_length(image_url) <= 300),
+    statut        text not null default 'propose' check (statut in ('propose', 'a_acheter', 'ecarte', 'en_reserve')),
+    created_at    timestamptz not null default now(),
+    range_le      timestamptz
+);
+create index if not exists courses_user_statut on public.courses (user_id, statut);
+
+alter table public.profils add column if not exists budget_courses numeric(6, 2)
+    check (budget_courses between 5 and 500);
+
 -- ---------- ABONNEMENTS AUX NOTIFICATIONS PUSH ----------
 create table if not exists public.push_abonnements (
     id          bigint generated always as identity primary key,
@@ -106,13 +129,14 @@ alter table public.pesees             enable row level security;
 alter table public.activites          enable row level security;
 alter table public.eau                enable row level security;
 alter table public.push_abonnements   enable row level security;
+alter table public.courses            enable row level security;
 alter table public.etat_notifications enable row level security;  -- aucune règle : backend uniquement
 
 do $$
 declare
     t text;
 begin
-    foreach t in array array['profils', 'pesees', 'activites', 'eau', 'push_abonnements'] loop
+    foreach t in array array['profils', 'pesees', 'activites', 'eau', 'push_abonnements', 'courses'] loop
         execute format('drop policy if exists "proprietaire_seulement" on public.%I', t);
         execute format(
             'create policy "proprietaire_seulement" on public.%I for all to authenticated
@@ -126,14 +150,14 @@ end $$;
 -- - service_role : le backend (notifications, suppression de compte)
 -- - anon (visiteur non connecté) : aucun accès
 revoke all
-    on public.profils, public.pesees, public.activites, public.eau, public.push_abonnements, public.etat_notifications
+    on public.profils, public.pesees, public.activites, public.eau, public.push_abonnements, public.courses, public.etat_notifications
     from anon;
 grant usage on schema public to authenticated, service_role;
 grant select, insert, update, delete
-    on public.profils, public.pesees, public.activites, public.eau, public.push_abonnements
+    on public.profils, public.pesees, public.activites, public.eau, public.push_abonnements, public.courses
     to authenticated;
 grant all
-    on public.profils, public.pesees, public.activites, public.eau, public.push_abonnements, public.etat_notifications
+    on public.profils, public.pesees, public.activites, public.eau, public.push_abonnements, public.courses, public.etat_notifications
     to service_role;
 
 -- Pas de poids sans consentement explicite aux données de santé (RGPD art. 9)
