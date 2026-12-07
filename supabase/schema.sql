@@ -28,6 +28,14 @@ create table if not exists public.profils (
     updated_at              timestamptz not null default now()
 );
 
+-- Rythme de vie : réponses écrites de l'étudiant et repères proposés par l'IA
+-- (ajouté après coup : "add column if not exists" pour pouvoir relancer le script)
+alter table public.profils add column if not exists rythme_vie jsonb
+    check (octet_length(rythme_vie::text) <= 15000);
+alter table public.profils add column if not exists analyse_rythme jsonb
+    check (octet_length(analyse_rythme::text) <= 15000);
+alter table public.profils add column if not exists analyse_rythme_at timestamptz;
+
 -- ---------- PESÉES (historique du poids) ----------
 create table if not exists public.pesees (
     id          bigint generated always as identity primary key,
