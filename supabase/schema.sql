@@ -112,6 +112,19 @@ begin
     end loop;
 end $$;
 
+-- Droits d'accès à l'API (nécessaires si le projet a été créé sans
+-- « Grant API access to new tables automatically ») :
+-- - authenticated : l'appli, limitée à ses propres lignes par les règles RLS ci-dessus
+-- - service_role : le backend (notifications, suppression de compte)
+-- - anon (visiteur non connecté) : aucun accès
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete
+    on public.profils, public.pesees, public.activites, public.eau, public.push_abonnements
+    to authenticated;
+grant all
+    on public.profils, public.pesees, public.activites, public.eau, public.push_abonnements, public.etat_notifications
+    to service_role;
+
 -- Pas de poids sans consentement explicite aux données de santé (RGPD art. 9)
 create or replace function public.verifier_consentement_sante() returns trigger
 language plpgsql security definer set search_path = public as $$
