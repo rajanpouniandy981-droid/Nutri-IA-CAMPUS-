@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ma réserve — Nutri'IA</title>
+    <meta name="theme-color" content="#173F32">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icones/icone-192.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/espace.css">
+</head>
+
+<body class="page-espace">
+
+<header class="entete-espace">
+    <div class="barre">
+        <a class="marque" href="index.html"><i class="fa-solid fa-leaf"></i> nutri<span class="brand-highlight">ia.</span></a>
+        <nav class="nav-espace" aria-label="Navigation">
+            <a href="index.html"><i class="fa-solid fa-house"></i><span>Accueil</span></a>
+            <a href="scanner.html"><i class="fa-solid fa-camera"></i><span>Scanner</span></a>
+            <a href="activite.html"><i class="fa-solid fa-person-running"></i><span>Ma journée</span></a>
+            <a href="courses.html" class="actif" aria-current="page"><i class="fa-solid fa-basket-shopping"></i><span>Courses</span></a>
+            <a href="profil.html"><i class="fa-solid fa-user"></i><span>Mon profil</span></a>
+        </nav>
+    </div>
+</header>
+
+<div id="ecran-session" class="ecran-session"></div>
+
+<main id="contenu" class="conteneur" hidden>
+    <nav class="onglets onglets-courses" aria-label="Courses et réserve">
+        <a href="courses.html" class="onglet"><i class="fa-solid fa-basket-shopping"></i> Mes courses</a>
+        <a href="reserve.html" class="onglet actif"><i class="fa-solid fa-box-archive"></i> Ma réserve</a>
+    </nav>
+    <h1 class="titre-page">Ma réserve</h1>
+    <p class="sous-titre">Ce que tu as chez toi. Quand tu finis un produit, retire-le : l'IA ne te le reproposera pas
+    tant qu'il est dans ta réserve.</p>
+
+    <section class="carte">
+        <h2><i class="fa-solid fa-plus"></i> Ajouter un produit</h2>
+        <form class="formulaire ajout-reserve" id="form-reserve">
+            <div class="ligne-champs">
+                <label>Produit
+                    <input type="text" name="nom" maxlength="80" required placeholder="Ex. : riz, œufs, mangues…">
+                </label>
+                <label>Où je le range
+                    <select name="rangement">
+                        <option value="placard">Placard</option>
+                        <option value="frigo">Frigo</option>
+                        <option value="congelateur">Congélateur</option>
+                    </select>
+                </label>
+            </div>
+            <p class="erreur" id="erreur-reserve" role="alert"></p>
+            <button class="bouton-principal" type="submit">Ajouter</button>
+        </form>
+    </section>
+
+    <div class="grille grille-reserve" id="reserve"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sante.js"></script>
+<script src="js/session.js"></script>
+<script src="js/produits.js"></script>
+<script src="js/reserve.js"></script>
+</body>
+</html>

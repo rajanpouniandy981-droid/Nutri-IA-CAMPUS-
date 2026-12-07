@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes courses — Nutri'IA</title>
+    <meta name="theme-color" content="#173F32">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icones/icone-192.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/espace.css">
+</head>
+
+<body class="page-espace">
+
+<header class="entete-espace">
+    <div class="barre">
+        <a class="marque" href="index.html"><i class="fa-solid fa-leaf"></i> nutri<span class="brand-highlight">ia.</span></a>
+        <nav class="nav-espace" aria-label="Navigation">
+            <a href="index.html"><i class="fa-solid fa-house"></i><span>Accueil</span></a>
+            <a href="scanner.html"><i class="fa-solid fa-camera"></i><span>Scanner</span></a>
+            <a href="activite.html"><i class="fa-solid fa-person-running"></i><span>Ma journée</span></a>
+            <a href="courses.html" class="actif" aria-current="page"><i class="fa-solid fa-basket-shopping"></i><span>Courses</span></a>
+            <a href="profil.html"><i class="fa-solid fa-user"></i><span>Mon profil</span></a>
+        </nav>
+    </div>
+</header>
+
+<div id="ecran-session" class="ecran-session"></div>
+
+<main id="contenu" class="conteneur" hidden>
+    <nav class="onglets onglets-courses" aria-label="Courses et réserve">
+        <a href="courses.html" class="onglet actif"><i class="fa-solid fa-basket-shopping"></i> Mes courses</a>
+        <a href="reserve.html" class="onglet"><i class="fa-solid fa-box-archive"></i> Ma réserve</a>
+    </nav>
+    <h1 class="titre-page">Mes courses</h1>
+    <p class="sous-titre">Donne ton budget : l'IA prépare une liste pour un Carrefour de La Réunion, en tenant compte
+    de tes goûts et de ce que tu as déjà. Tu gardes ou tu écartes chaque produit.</p>
+
+    <section class="carte" id="carte-budget">
+        <form class="formulaire formulaire-budget" id="form-budget">
+            <div class="ligne-champs">
+                <label>Mon budget (€)
+                    <input type="number" name="budget" min="5" max="500" step="1" inputmode="numeric" required placeholder="40">
+                </label>
+                <label>Pour combien de jours ?
+                    <select name="jours">
+                        <option value="3">3 jours</option>
+                        <option value="7" selected>Une semaine</option>
+                        <option value="14">Deux semaines</option>
+                    </select>
+                </label>
+            </div>
+            <p class="erreur" id="erreur-budget" role="alert"></p>
+            <p class="succes" id="succes-budget"></p>
+            <button class="bouton-principal" type="submit" id="preparer">Préparer ma liste</button>
+        </form>
+    </section>
+
+    <section class="zone-swipe" id="zone-swipe" hidden>
+        <div class="suivi-budget">
+            <span id="texte-budget"></span>
+            <div class="jauge-budget"><div id="jauge-budget"></div></div>
+        </div>
+        <div class="pile" id="pile" aria-live="polite"></div>
+        <div class="boutons-swipe">
+            <button type="button" class="bouton-swipe garder" id="bouton-garder"><i class="fa-solid fa-check"></i> J'achète</button>
+            <button type="button" class="bouton-swipe passer" id="bouton-passer">Je passe <i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p class="petit discret aide-swipe"><i class="fa-solid fa-hand-pointer"></i> Glisse la carte vers la <strong>gauche</strong> pour l'acheter,
+        vers la <strong>droite</strong> pour passer. Au clavier : flèches ← et →.</p>
+    </section>
+
+    <p class="conseil-courses" id="conseil-courses" hidden></p>
+
+    <section class="carte" id="carte-liste">
+        <h2><i class="fa-solid fa-list-check"></i> Ma liste à acheter</h2>
+        <ul class="liste liste-courses" id="liste-a-acheter"></ul>
+        <p class="total-liste" id="total-liste"></p>
+        <div class="actions-ligne" id="actions-liste" hidden>
+            <button class="bouton-principal" type="button" id="ranger">J'ai fait mes courses : tout ranger dans ma réserve</button>
+        </div>
+        <p class="succes" id="succes-liste"></p>
+    </section>
+
+    <p class="petit discret mention-calcul">Les prix sont des <strong>estimations</strong> faites par une IA pour un supermarché
+    de La Réunion : ils peuvent varier en magasin. Photos des produits :
+    <a href="https://fr.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (licence libre),
+    à titre indicatif : la marque en rayon peut être différente.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sante.js"></script>
+<script src="js/session.js"></script>
+<script src="js/produits.js"></script>
+<script src="js/courses.js"></script>
+</body>
+</html>

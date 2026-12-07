@@ -287,7 +287,7 @@
     }
 
     $("exporter").addEventListener("click", async () => {
-        const tables = ["profils", "pesees", "activites", "eau", "push_abonnements"];
+        const tables = ["profils", "pesees", "activites", "eau", "push_abonnements", "courses"];
         const resultats = await Promise.all(tables.map(t => sb.from(t).select("*")));
         const erreur = resultats.find(r => r.error);
         if (erreur) return message("Erreur : " + erreur.error.message, true);

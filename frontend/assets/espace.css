@@ -530,3 +530,138 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* Liens dans le texte : visibles comme des liens */
 .carte p a:not([class]), .mention-calcul a { color: var(--jade-dark); font-weight: 600; text-decoration: underline; }
+
+/* ---------- Courses et réserve ---------- */
+.onglets-courses { max-width: 360px; margin-bottom: 16px; }
+.onglets-courses .onglet { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+.formulaire-budget .bouton-principal { align-self: flex-start; }
+
+.zone-swipe { margin: 20px auto 0; max-width: 420px; }
+
+.suivi-budget { font-size: 14px; margin-bottom: 12px; }
+.suivi-budget .depasse { color: #A4622A; font-weight: 700; }
+.jauge-budget { height: 8px; background: #E9E4D6; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+.jauge-budget div { height: 100%; background: var(--jade-dark); border-radius: 999px; transition: width 0.3s ease; }
+.jauge-budget div.depasse { background: var(--orange); }
+
+.pile { position: relative; height: 470px; }
+
+.carte-produit {
+    position: absolute;
+    inset: 0;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    touch-action: pan-y;          /* le glissement horizontal est pour nous, le défilement vertical reste possible */
+    user-select: none;
+    cursor: grab;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+}
+.carte-produit:first-child:not(:last-child) { transform: scale(0.96) translateY(10px); opacity: 0.7; }
+.carte-produit.glisse { transition: none; cursor: grabbing; }
+.carte-produit.sortie { opacity: 0; }
+
+.photo-produit {
+    height: 210px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+}
+.photo-produit img { max-width: 70%; max-height: 190px; object-fit: contain; pointer-events: none; }
+.photo-produit > i { font-size: 54px; color: var(--sage); }
+
+.infos-produit { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.infos-produit h2 { font-family: 'Manrope', sans-serif; font-size: 21px; color: var(--deep-green); margin: 0; }
+.infos-produit p { margin: 0; }
+.infos-produit .rayon { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--jade-dark); }
+.quantite-prix { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); }
+.quantite-prix strong { font-size: 20px; color: var(--deep-green); }
+.infos-produit .raison { font-size: 14px; line-height: 1.45; }
+.infos-produit .rangement { font-size: 13px; color: var(--muted); }
+
+.etiquette {
+    position: absolute;
+    top: 18px;
+    z-index: 2;
+    padding: 6px 12px;
+    border: 3px solid;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 18px;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    background: rgba(255, 253, 248, 0.9);
+}
+.etiquette.garder { left: 18px; color: var(--jade-dark); transform: rotate(-12deg); }
+.etiquette.passer { right: 18px; color: #A4622A; transform: rotate(12deg); }
+.vers-garder .etiquette.garder, .vers-passer .etiquette.passer { opacity: 1; }
+
+.pile-vide {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    border: 2px dashed var(--border);
+    border-radius: 22px;
+}
+.pile-vide > i { font-size: 40px; color: var(--jade-dark); margin-bottom: 8px; }
+.pile-vide p { margin: 4px 0; }
+
+.boutons-swipe { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.bouton-swipe {
+    font: inherit;
+    font-weight: 700;
+    padding: 13px;
+    border-radius: 14px;
+    border: 2px solid;
+    cursor: pointer;
+    background: var(--white);
+}
+.bouton-swipe.garder { color: var(--jade-dark); border-color: var(--jade-dark); }
+.bouton-swipe.passer { color: #A4622A; border-color: #E2C3A6; }
+.bouton-swipe:disabled { opacity: 0.4; cursor: default; }
+.aide-swipe { text-align: center; margin-top: 10px; }
+
+.conseil-courses { max-width: 620px; margin: 18px auto 0; padding: 12px 16px; background: var(--cream); border-radius: 14px; font-size: 14px; line-height: 1.5; }
+
+#carte-liste { margin-top: 20px; }
+.liste-courses li { align-items: center; }
+.liste-courses .vignette {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+.liste-courses .vignette img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.liste-courses .vignette > i { color: var(--sage); }
+.liste-courses .prix { font-weight: 700; color: var(--deep-green); white-space: nowrap; }
+.total-liste { text-align: right; margin: 12px 0; }
+.petit-bouton { padding: 7px 12px; font-size: 13px; }
+.compteur { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 600; }
+.grille-reserve { margin-top: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 900px) {
+    .grille-reserve { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+    .pile { height: 440px; }
+    .photo-produit { height: 180px; }
+    .photo-produit img { max-height: 160px; }
+}
