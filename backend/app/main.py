@@ -4,7 +4,7 @@ from backend.app.api.scan import router as scan_router
 from backend.app.api.notifications import router as notifications_router
 
 app = FastAPI(
-    title="Nutr'IA Campus API",
+    title="Nutri'IA Campus API",
     description="API Backend pour l'analyse des plateaux CROUS avec mascotte IA",
     version="1.0.0"
 )
@@ -25,6 +25,6 @@ app.include_router(notifications_router, prefix="/api", tags=["Hydratation et co
 @app.get("/")
 def home():
     return {
-        "message": "Bienvenue sur l'API de Nutr'IA Campus ! 🌱",
+        "message": "Bienvenue sur l'API de Nutri'IA Campus ! 🌱",
         "documentation": "Rendez-vous sur /docs pour tester l'analyse d'image."
     }

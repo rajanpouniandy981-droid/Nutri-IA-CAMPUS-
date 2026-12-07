@@ -1,5 +1,5 @@
 // ==========================================
-// NUTR'IA CAMPUS — LOGIQUE UNIFIÉE (app.js)
+// NUTRI'IA CAMPUS — LOGIQUE UNIFIÉE (app.js)
 // ==========================================
 
 const API_URL = "https://nutri-ia-campus.onrender.com/api/scan";
