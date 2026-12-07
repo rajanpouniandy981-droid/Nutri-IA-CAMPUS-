@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.app.api.scan import router as scan_router
 from backend.app.api.notifications import router as notifications_router
 from backend.app.api.profil import router as profil_router
+from backend.app.api.courses import router as courses_router
 
 app = FastAPI(
     title="Nutri'IA Campus API",
@@ -24,6 +25,7 @@ app.add_middleware(
 app.include_router(scan_router, prefix="/api", tags=["Analyse Plateau"])
 app.include_router(notifications_router, prefix="/api", tags=["Hydratation et compte"])
 app.include_router(profil_router, prefix="/api", tags=["Profil"])
+app.include_router(courses_router, prefix="/api", tags=["Courses"])
 
 @app.get("/")
 def home():
