@@ -40,7 +40,8 @@
     </nav>
     <h1 class="titre-page">Mes courses</h1>
     <p class="sous-titre">Donne ton budget : l'IA prépare une liste pour un Carrefour de La Réunion, en tenant compte
-    de tes goûts et de ce que tu as déjà. Tu gardes ou tu écartes chaque produit.</p>
+    de tes goûts et de ce qu'il y a déjà dans <a href="reserve.html">ta réserve</a>. Tu gardes ou tu écartes chaque produit,
+    et tu peux ajouter les tiens.</p>
 
     <section class="carte" id="carte-budget">
         <form class="formulaire formulaire-budget" id="form-budget">
@@ -78,9 +79,24 @@
 
     <p class="conseil-courses" id="conseil-courses" hidden></p>
 
+    <section class="carte" id="carte-repas" hidden>
+        <h2><i class="fa-solid fa-utensils"></i> Idées de repas avec ta réserve et ta liste</h2>
+        <div class="grille-repas" id="repas"></div>
+    </section>
+
     <section class="carte" id="carte-liste">
         <h2><i class="fa-solid fa-list-check"></i> Ma liste à acheter</h2>
         <ul class="liste liste-courses" id="liste-a-acheter"></ul>
+        <form class="ajout-ligne" id="form-ajout-liste">
+            <input type="text" name="nom" maxlength="80" required placeholder="Ajouter un produit à ma liste (ex. : café, lessive…)" aria-label="Produit à ajouter">
+            <select name="rangement" aria-label="Où je le range">
+                <option value="placard">Placard</option>
+                <option value="frigo">Frigo</option>
+                <option value="congelateur">Congélateur</option>
+            </select>
+            <input type="number" name="prix" min="0" max="999" step="0.05" placeholder="Prix €" aria-label="Prix (facultatif)">
+            <button class="bouton-secondaire" type="submit"><i class="fa-solid fa-plus"></i> Ajouter</button>
+        </form>
         <p class="total-liste" id="total-liste"></p>
         <div class="actions-ligne" id="actions-liste" hidden>
             <button class="bouton-principal" type="button" id="ranger">J'ai fait mes courses : tout ranger dans ma réserve</button>

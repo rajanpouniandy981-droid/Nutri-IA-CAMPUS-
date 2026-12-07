@@ -39,15 +39,16 @@
         <a href="reserve.html" class="onglet actif"><i class="fa-solid fa-box-archive"></i> Ma réserve</a>
     </nav>
     <h1 class="titre-page">Ma réserve</h1>
-    <p class="sous-titre">Ce que tu as chez toi. Quand tu finis un produit, retire-le : l'IA ne te le reproposera pas
-    tant qu'il est dans ta réserve.</p>
+    <p class="sous-titre">Ce que tu as chez toi. Garde-la à jour : l'IA s'en sert pour te proposer des repas
+    et n'achète que ce qui manque. Quand tu finis un produit, appuie sur « Fini ».</p>
 
     <section class="carte">
         <h2><i class="fa-solid fa-plus"></i> Ajouter un produit</h2>
         <form class="formulaire ajout-reserve" id="form-reserve">
             <div class="ligne-champs">
-                <label>Produit
-                    <input type="text" name="nom" maxlength="80" required placeholder="Ex. : riz, œufs, mangues…">
+                <label>Produit(s)
+                    <input type="text" name="nom" maxlength="400" required placeholder="Ex. : riz, œufs, mangues…">
+                    <span class="aide">Plusieurs d'un coup ? Sépare-les par des virgules.</span>
                 </label>
                 <label>Où je le range
                     <select name="rangement">

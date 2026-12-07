@@ -33,8 +33,12 @@
                 <li>
                     <div class="vignette" data-photo="${p.id}">${Produits.vignette(p)}</div>
                     <div class="infos"><strong>${esc(p.nom)}</strong>
-                        <span>${[p.quantite, p.range_le && "depuis le " + new Date(p.range_le).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })]
-                            .filter(Boolean).map(esc).join(" · ")}</span></div>
+                        <input class="champ-quantite" data-quantite="${p.id}" value="${esc(p.quantite || "")}" maxlength="40"
+                            placeholder="Quantité (ex. : 1 kg, 3 restants…)" aria-label="Quantité de ${esc(p.nom)}">
+                        <span>${p.range_le ? "depuis le " + new Date(p.range_le).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : ""}</span></div>
+                    <select class="champ-rangement" data-deplacer="${p.id}" aria-label="Où est rangé ${esc(p.nom)}">
+                        ${Object.entries(Produits.RANGEMENTS).map(([k, v]) => `<option value="${k}"${k === p.rangement ? " selected" : ""}>${v.nom}</option>`).join("")}
+                    </select>
                     <button class="bouton-secondaire petit-bouton" data-fini="${p.id}">Fini</button>
                 </li>`).join("")
                 : `<li class="vide">Rien ici pour l'instant.</li>`;
@@ -45,6 +49,22 @@
                 </section>`;
         }).join("");
         produits.forEach(completerPhoto);
+        $("reserve").querySelectorAll("[data-quantite]").forEach(champ => champ.addEventListener("change", async () => {
+            const p = produits.find(x => x.id === Number(champ.dataset.quantite));
+            const quantite = champ.value.trim() || null;
+            const { error } = await sb.from("courses").update({ quantite }).eq("id", p.id);
+            if (error) { champ.value = p.quantite || ""; return; }
+            p.quantite = quantite;
+            champ.classList.add("enregistre");
+            setTimeout(() => champ.classList.remove("enregistre"), 1200);
+        }));
+        $("reserve").querySelectorAll("[data-deplacer]").forEach(choix => choix.addEventListener("change", async () => {
+            const p = produits.find(x => x.id === Number(choix.dataset.deplacer));
+            const { error } = await sb.from("courses").update({ rangement: choix.value }).eq("id", p.id);
+            if (error) { choix.value = p.rangement; return; }
+            p.rangement = choix.value;
+            afficher();
+        }));
         $("reserve").querySelectorAll("[data-fini]").forEach(btn => btn.addEventListener("click", async () => {
             const id = Number(btn.dataset.fini);
             btn.disabled = true;
@@ -59,16 +79,18 @@
         e.preventDefault();
         const f = e.target;
         $("erreur-reserve").textContent = "";
-        const nom = f.nom.value.trim();
-        if (!nom) return;
-        const { data, error } = await sb.from("courses").insert({
-            nom, recherche: nom, rangement: f.rangement.value, statut: "en_reserve", range_le: new Date().toISOString(),
-        }).select().single();
+        const noms = [...new Set(f.nom.value.split(",").map(n => n.trim()).filter(Boolean))]
+            .map(n => (n[0].toUpperCase() + n.slice(1)).slice(0, 80)).slice(0, 30);
+        if (!noms.length) return;
+        const maintenant = new Date().toISOString();
+        const { data, error } = await sb.from("courses").insert(noms.map(nom => ({
+            nom, recherche: nom, rangement: f.rangement.value, statut: "en_reserve", range_le: maintenant,
+        }))).select();
         if (error) {
             $("erreur-reserve").textContent = "Erreur : " + error.message;
             return;
         }
-        produits.unshift(data);
+        produits.unshift(...data);
         f.nom.value = "";
         afficher();
     });

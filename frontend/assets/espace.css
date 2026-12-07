@@ -665,3 +665,28 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
     .photo-produit { height: 180px; }
     .photo-produit img { max-height: 160px; }
 }
+
+/* Ajout manuel dans la liste, idées de repas, réserve modifiable */
+.ajout-ligne { display: grid; grid-template-columns: 1fr auto 96px auto; gap: 8px; margin-top: 12px; }
+.ajout-ligne input, .ajout-ligne select, .champ-quantite, .champ-rangement {
+    font: inherit; font-size: 14px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--white); min-width: 0;
+}
+.grille-repas { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.idee-repas { background: var(--cream); border-radius: 14px; padding: 14px; }
+.idee-repas h3 { margin: 0 0 4px; font-size: 16px; color: var(--deep-green); }
+.idee-repas p { margin: 0 0 6px; font-size: 14px; }
+.idee-repas .petit { margin: 8px 0 4px; font-size: 12px; }
+.pastilles { display: flex; flex-wrap: wrap; gap: 5px; }
+.pastille { font-size: 12px; padding: 3px 9px; border-radius: 999px; }
+.pastille.chez-toi { background: var(--jade); color: var(--deep-green); }
+.pastille.a-acheter { background: var(--white); border: 1px solid var(--border); }
+.grille-reserve .liste-courses li { flex-wrap: wrap; }
+.grille-reserve .infos { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 4px; }
+.champ-quantite { padding: 5px 8px; font-size: 13px; transition: border-color 0.3s; }
+.champ-quantite.enregistre { border-color: var(--jade-dark); }
+.champ-rangement { padding: 6px 8px; font-size: 13px; }
+
+@media (max-width: 600px) {
+    .ajout-ligne { grid-template-columns: 1fr 1fr; }
+    .ajout-ligne input[name="nom"] { grid-column: 1 / -1; }
+}

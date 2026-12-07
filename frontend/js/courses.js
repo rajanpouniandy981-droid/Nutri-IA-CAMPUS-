@@ -2,6 +2,7 @@
 // PAGE « MES COURSES » : liste proposée par l'IA, tri façon swipe
 // ==========================================
 // Gauche = j'achète (va dans « Ma liste à acheter »), droite = je passe.
+// On peut aussi ajouter ses propres produits à la liste.
 // Une fois les courses faites, la liste est rangée dans « Ma réserve ».
 
 (async () => {
@@ -46,7 +47,7 @@
                 const err = await reponse.json().catch(() => ({}));
                 throw new Error(err.detail || `Erreur serveur (${reponse.status})`);
             }
-            const { articles, conseil } = await reponse.json();
+            const { articles, conseil, repas = [] } = await reponse.json();
             // On remplace les anciennes propositions non triées
             await sb.from("courses").delete().in("statut", ["propose", "ecarte"]);
             const { data, error } = await sb.from("courses")
@@ -54,8 +55,8 @@
             if (error) throw error;
             etat.proposes = data;
             $("succes-budget").textContent = "";
-            $("conseil-courses").textContent = conseil;
-            $("conseil-courses").hidden = !conseil;
+            enregistrerIdees({ conseil, repas });
+            afficherIdees();
             afficherTout();
             $("zone-swipe").scrollIntoView({ behavior: "smooth", block: "start" });
         } catch (err) {
@@ -219,6 +220,49 @@
         }));
     }
 
+    // ---------- Ajouter un produit à la main ----------
+    $("form-ajout-liste").addEventListener("submit", async e => {
+        e.preventDefault();
+        const f = e.target;
+        let nom = f.nom.value.trim();
+        if (!nom) return;
+        nom = nom[0].toUpperCase() + nom.slice(1);
+        const prix = f.prix.value === "" ? null : Number(f.prix.value);
+        const { data, error } = await sb.from("courses").insert({
+            nom, recherche: nom, rangement: f.rangement.value, prix_estime: prix, statut: "a_acheter",
+        }).select().single();
+        if (error) {
+            $("erreur-budget").textContent = "Erreur : " + error.message;
+            return;
+        }
+        etat.aAcheter.push(data);
+        f.nom.value = f.prix.value = "";
+        $("succes-liste").textContent = "";
+        afficherTout();
+    });
+
+    // ---------- Idées de repas (gardées sur cet appareil jusqu'à la prochaine liste) ----------
+    const CLE_IDEES = "nutri_ia_idees_repas";
+    function enregistrerIdees(idees) {
+        try { localStorage.setItem(CLE_IDEES, JSON.stringify(idees)); } catch (e) { /* tant pis */ }
+    }
+    function afficherIdees() {
+        let idees = {};
+        try { idees = JSON.parse(localStorage.getItem(CLE_IDEES) || "{}"); } catch (e) { /* rien */ }
+        const { conseil = "", repas = [] } = idees;
+        $("conseil-courses").textContent = conseil;
+        $("conseil-courses").hidden = !conseil;
+        $("carte-repas").hidden = !repas.length;
+        const pastilles = (noms, classe) => noms.map(n => `<span class="pastille ${classe}">${esc(n)}</span>`).join("");
+        $("repas").innerHTML = repas.map(r => `
+            <article class="idee-repas">
+                <h3>${esc(r.titre)}</h3>
+                <p>${esc(r.detail)}</p>
+                ${r.deja_chez_toi.length ? `<p class="petit discret">Déjà chez toi</p><div class="pastilles">${pastilles(r.deja_chez_toi, "chez-toi")}</div>` : ""}
+                ${r.a_acheter.length ? `<p class="petit discret">À acheter</p><div class="pastilles">${pastilles(r.a_acheter, "a-acheter")}</div>` : ""}
+            </article>`).join("");
+    }
+
     $("ranger").addEventListener("click", async () => {
         const ids = etat.aAcheter.map(a => a.id);
         if (!ids.length) return;
@@ -246,5 +290,6 @@
     } catch (err) {
         $("erreur-budget").textContent = err.message;
     }
+    afficherIdees();
     afficherTout();
 })();
