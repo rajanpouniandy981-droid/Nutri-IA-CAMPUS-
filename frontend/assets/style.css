@@ -325,6 +325,9 @@ a {
 }
 
 .icon-button {
+    display: inline-grid;
+    place-items: center;
+    text-decoration: none;
     width: 39px;
     height: 39px;
     border: 1px solid var(--border);

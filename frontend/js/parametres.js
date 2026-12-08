@@ -24,7 +24,7 @@
     function remplirInfos() {
         formInfos.prenom.value = profil.prenom || "";
         formInfos.date_naissance.value = profil.date_naissance || "";
-        formInfos.date_naissance.max = new Date().toISOString().slice(0, 10);
+        formInfos.date_naissance.max = new Date().toLocaleDateString("sv-SE"); // AAAA-MM-JJ en heure locale
         formInfos.sexe.value = profil.sexe || "non_precise";
     }
 
@@ -298,7 +298,7 @@
         };
         const lien = document.createElement("a");
         lien.href = URL.createObjectURL(new Blob([JSON.stringify(exportJson, null, 2)], { type: "application/json" }));
-        lien.download = `mes-donnees-nutri-ia-${new Date().toISOString().slice(0, 10)}.json`;
+        lien.download = `mes-donnees-nutri-ia-${new Date().toLocaleDateString("sv-SE")}.json`;
         // Firefox/Safari : le lien doit être dans la page, et l'URL rester valide le temps du téléchargement
         document.body.appendChild(lien);
         lien.click();

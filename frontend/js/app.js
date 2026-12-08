@@ -2,7 +2,10 @@
 // NUTRI'IA CAMPUS — LOGIQUE UNIFIÉE (app.js)
 // ==========================================
 
-const API_URL = "https://nutri-ia-campus.onrender.com/api/scan";
+const API_URL = (window.NUTRI_CONFIG?.API_BASE || "https://nutri-ia-campus.onrender.com/api") + "/scan";
+
+// Échappe un texte (réponse de l'IA, message d'erreur) avant de l'insérer dans la page
+const echapper = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const GOAL_STORAGE_KEY = "nutri_ia_user_goal";
 
 const OBJECTIFS = [
@@ -268,7 +271,7 @@ function showModalLoading(goal) {
     document.getElementById("modal-content-area").innerHTML = `
         <div class="mascot-loading-box">
             <h3>Analyse en cours...</h3>
-            <p>Objectif : <strong>${goal}</strong></p>
+            <p>Objectif : <strong>${echapper(goal)}</strong></p>
             <div class="modal-spinner"></div>
         </div>
     `;
@@ -278,18 +281,18 @@ function showModalLoading(goal) {
 function showModalResult(data, goal, photoUrl) {
     const overlay = getOrCreateModal();
     const foodsTags = (data.foods_detected || [])
-        .map(f => `<span class="food-tag">${f}</span>`)
+        .map(f => `<span class="food-tag">${echapper(f)}</span>`)
         .join("");
 
     document.getElementById("modal-content-area").innerHTML = `
-        <span class="mascot-badge">OBJECTIF : ${goal.toUpperCase()}</span>
+        <span class="mascot-badge">OBJECTIF : ${echapper(goal.toUpperCase())}</span>
         <!-- Photo du plateau à côté du nom du plat et des notes -->
         <div class="scan-summary">
             ${photoUrl ? `<img class="scan-photo" src="${photoUrl}" alt="Photo de ton plateau">` : ""}
             <div class="scan-summary-info">
-                <h3 class="meal-title-display">${data.meal_title || "Plateau CROUS"}</h3>
+                <h3 class="meal-title-display">${echapper(data.meal_title || "Plateau CROUS")}</h3>
                 <div class="result-kpi-item">
-                    <span class="kpi-title">🔥 Calories (${data.estimated_calories || "?"} kcal)</span>
+                    <span class="kpi-title">🔥 Calories (${echapper(data.estimated_calories || "?")} kcal)</span>
                     <strong>${getCaloriesVerdict(Number(data.estimated_calories), goal)}</strong>
                 </div>
                 <div class="result-kpi-item">
@@ -299,7 +302,7 @@ function showModalResult(data, goal, photoUrl) {
             </div>
         </div>
         <div class="mascot-speech-bubble">
-            <p>"${data.mascot_message || "Bon appétit !"}"</p>
+            <p>"${echapper(data.mascot_message || "Bon appétit !")}"</p>
         </div>
         <div class="foods-tags-container">${foodsTags}</div>
         <button class="modal-confirm-btn" onclick="closeMascotModal()">Fermer</button>
@@ -311,7 +314,7 @@ function showModalError(errorMessage) {
     document.getElementById("modal-content-area").innerHTML = `
         <div class="mascot-error-box">
             <h3>Oups, petit accroc !</h3>
-            <p>${errorMessage}</p>
+            <p>${echapper(errorMessage)}</p>
             <button class="modal-confirm-btn" onclick="closeMascotModal()">Réessayer</button>
         </div>
     `;

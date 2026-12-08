@@ -13,5 +13,5 @@ window.NUTRI_CONFIG = {
 
     // Version du texte de consentement : à changer si la page confidentialité change,
     // pour redemander l'accord des utilisateurs.
-    VERSION_CONSENTEMENT: "2026-12-01",
+    VERSION_CONSENTEMENT: "2026-12-08",
 };

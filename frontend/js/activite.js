@@ -89,7 +89,7 @@
         $("jauge-eau").style.width = pct + "%";
         $("jauge-eau").parentElement.setAttribute("aria-valuenow", pct);
 
-        const details = [etat.poids ? `calculé pour ${Format.nombre(etat.poids)} kg` : "valeur moyenne (ajoute ton poids dans Mon profil pour personnaliser)"];
+        const details = [etat.poids ? `calculé pour ${Format.nombre(etat.poids)} kg` : "valeur moyenne (ajoute ton poids dans « Modifier mon profil » pour personnaliser)"];
         if (effort) details.push(`+ ${Format.litres(effort)} pour tes activités`);
         if ([10, 11, 0, 1, 2, 3].includes(new Date().getMonth())) details.push("+ 0,3 L pour la saison chaude");
         $("eau-detail").textContent = "Objectif " + details.join(", ") + ".";
@@ -143,7 +143,7 @@
         $("chiffres-jour").innerHTML = blocChiffres(totaux(etat.activitesJour));
         $("note-calories").textContent = etat.poids
             ? "Calories estimées avec les valeurs de référence du Compendium des activités physiques : c'est un ordre de grandeur."
-            : "Ajoute ton poids dans « Mon profil » pour estimer les calories dépensées.";
+            : "Ajoute ton poids dans « Modifier mon profil » pour estimer les calories dépensées.";
     }
 
     // ---------- Formulaire d'activité ----------
@@ -298,6 +298,7 @@
         } else {
             gps.actif = true;
             gps.repriseA = Date.now();
+            $("gps-statut").textContent = "Enregistrement…";
             $("gps-pause").innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
             $("gps-statut").classList.add("enregistre");
         }

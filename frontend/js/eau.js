@@ -42,8 +42,15 @@ window.Eau = (() => {
         return window.Session ? Session.utilisateurConnecte() : null;
     }
 
-    // Transfère l'eau notée hors connexion vers le compte (une seule fois)
-    async function synchroniser() {
+    // Transfère l'eau notée hors connexion vers le compte (une seule fois).
+    // Le verrou évite d'envoyer deux fois les mêmes verres si deux chargements se croisent.
+    let synchroEnCours = null;
+    function synchroniser() {
+        synchroEnCours ??= transferer().finally(() => { synchroEnCours = null; });
+        return synchroEnCours;
+    }
+
+    async function transferer() {
         const u = await utilisateur();
         const locales = lireLocal();
         if (!u || !locales.length) return;

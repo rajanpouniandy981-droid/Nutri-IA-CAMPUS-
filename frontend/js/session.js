@@ -122,8 +122,9 @@ window.Session = (() => {
                 <form id="form-consentement" class="formulaire">
                     <label class="case">
                         <input type="checkbox" name="general" required>
-                        <span><strong>Obligatoire.</strong> J'accepte que Nutri'IA enregistre mon compte, mes activités sportives
-                        et l'eau que je bois pour me faire des conseils, comme expliqué dans la
+                        <span><strong>Obligatoire.</strong> J'accepte que Nutri'IA enregistre mon compte, mes activités sportives,
+                        l'eau que je bois, mes listes de courses et ma réserve, ainsi que les réponses que je choisis
+                        de donner sur mon rythme de vie, pour me faire des conseils, comme expliqué dans la
                         <a href="confidentialite.html" target="_blank">politique de confidentialité</a>.</span>
                     </label>
                     <label class="case">
@@ -136,7 +137,7 @@ window.Session = (() => {
                         et mon <strong>IMC</strong> (données de santé) soient enregistrés pour personnaliser l'eau
                         conseillée et estimer les calories. Sans cet accord, l'appli marche avec des valeurs moyennes.</span>
                     </label>
-                    <p class="discret petit">Tu peux changer d'avis à tout moment dans « Mon profil », où tu peux aussi
+                    <p class="discret petit">Tu peux changer d'avis à tout moment dans « Mon profil » (bouton « Modifier »), où tu peux aussi
                     exporter ou supprimer toutes tes données.</p>
                     <p class="erreur" id="erreur-consentement" role="alert"></p>
                     <button class="bouton-principal" type="submit">Continuer</button>
