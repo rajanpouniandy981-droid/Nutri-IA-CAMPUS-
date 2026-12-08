@@ -1,3 +1,4 @@
+import requests
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -42,4 +43,13 @@ async def configuration_manquante(request, exc: RuntimeError):
     print(f"Configuration manquante : {exc}")
     return JSONResponse(status_code=503, content={
         "detail": "Le serveur n'est pas encore complètement configuré. Préviens l'équipe Nutri'IA."
+    })
+
+
+# Supabase ne répond pas ou refuse la requête : même idée, un message lisible
+@app.exception_handler(requests.RequestException)
+async def supabase_injoignable(request, exc: requests.RequestException):
+    print(f"Erreur Supabase : {exc}")
+    return JSONResponse(status_code=503, content={
+        "detail": "La base de données ne répond pas pour le moment. Réessaie dans un instant."
     })
