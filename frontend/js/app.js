@@ -50,7 +50,7 @@ async function analyzeMealFile(file, onSuccessCallback) {
         const data = await response.json();
         // Photo affichée à côté du résultat (aperçu local, rien n'est stocké)
         showModalResult(data, getCurrentGoal(), URL.createObjectURL(file));
-        updateDashboard(data);
+        enregistrerRepas(data);
 
         if (typeof onSuccessCallback === "function") {
             onSuccessCallback(data);
@@ -305,6 +305,7 @@ function showModalResult(data, goal, photoUrl) {
             <p>"${echapper(data.mascot_message || "Bon appétit !")}"</p>
         </div>
         <div class="foods-tags-container">${foodsTags}</div>
+        <p class="scan-enregistrement" id="scan-enregistrement" role="status"></p>
         <button class="modal-confirm-btn" onclick="closeMascotModal()">Fermer</button>
     `;
 }
@@ -320,11 +321,15 @@ function showModalError(errorMessage) {
     `;
 }
 
-function updateDashboard(data) {
-    if (data.estimated_calories) {
-        const calNumber = document.querySelector(".calorie-card .stat-number strong");
-        if (calNumber) calNumber.textContent = Number(data.estimated_calories).toLocaleString("fr-FR");
-        const ringNumber = document.querySelector(".ring-inner strong");
-        if (ringNumber) ringNumber.textContent = Number(data.estimated_calories).toLocaleString("fr-FR");
-    }
+// Garde le résultat de l'analyse (jamais la photo) dans le journal de la personne connectée
+async function enregistrerRepas(data) {
+    const zone = document.getElementById("scan-enregistrement");
+    if (!zone || !window.Repas) return;
+    zone.textContent = "Enregistrement dans ton journal…";
+    const r = await Repas.enregistrer(data).catch(err => ({ etat: "erreur", message: err.message }));
+    zone.innerHTML = {
+        enregistre: `✅ Repas ajouté à ton journal du jour. <a href="index.html">Voir mon bilan</a>`,
+        non_connecte: `Ce repas n'est pas gardé : <a href="profil.html">connecte-toi</a> pour suivre tes repas.`,
+        consentement: `Pour garder tes repas, accepte la nouvelle version du consentement dans <a href="profil.html">Mon profil</a>.`,
+    }[r.etat] || echapper("Le repas n'a pas pu être enregistré : " + (r.message || "erreur inconnue"));
 }

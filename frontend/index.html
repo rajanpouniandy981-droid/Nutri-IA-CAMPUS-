@@ -191,33 +191,32 @@
             </div>
 
 
-            <!-- KPI CARDS -->
+            <!-- KPI CARDS : remplies par js/accueil-repas.js à partir des repas scannés du jour -->
             <div class="stats-grid">
 
                 <article class="stat-card calorie-card">
                     <div class="stat-top">
                         <div class="stat-icon calorie-icon">
-                            <i class="fa-solid fa-fire-flame-curved"></i>
+                            <i class="fa-solid fa-utensils"></i>
                         </div>
                         <span class="stat-status">Aujourd'hui</span>
                     </div>
 
-                    <p class="stat-label">Calories consommées</p>
+                    <p class="stat-label">Repas scannés</p>
 
                     <div class="stat-number">
-                        <strong>1 250</strong>
-                        <span>kcal</span>
+                        <strong id="bilan-nb-repas">0</strong>
+                        <span>repas</span>
                     </div>
 
                     <div class="stat-progress">
                         <div class="progress-track">
-                            <div class="progress-fill calorie-fill"></div>
+                            <div class="progress-fill calorie-fill" style="width: 0%"></div>
                         </div>
                     </div>
 
-                    <p class="stat-footer">Sur un repère de <strong>2 000 kcal</strong></p>
+                    <p class="stat-footer">Familles d'aliments : <strong id="bilan-familles">0 / 5</strong></p>
                 </article>
-
 
                 <article class="stat-card">
                     <div class="stat-top">
@@ -227,22 +226,21 @@
                         <span class="stat-mini-label">Protéines</span>
                     </div>
 
-                    <p class="stat-label">Apport en protéines</p>
+                    <p class="stat-label">Apport en protéines (estimé)</p>
 
                     <div class="stat-number">
-                        <strong>52</strong>
+                        <strong id="bilan-proteines">0</strong>
                         <span>g</span>
                     </div>
 
                     <div class="stat-progress">
                         <div class="progress-track">
-                            <div class="progress-fill protein-fill"></div>
+                            <div class="progress-fill protein-fill" style="width: 0%"></div>
                         </div>
                     </div>
 
                     <p class="stat-footer">Repère : <strong>90 g</strong></p>
                 </article>
-
 
                 <article class="stat-card">
                     <div class="stat-top">
@@ -252,22 +250,21 @@
                         <span class="stat-mini-label">Glucides</span>
                     </div>
 
-                    <p class="stat-label">Apport en glucides</p>
+                    <p class="stat-label">Apport en glucides (estimé)</p>
 
                     <div class="stat-number">
-                        <strong>145</strong>
+                        <strong id="bilan-glucides">0</strong>
                         <span>g</span>
                     </div>
 
                     <div class="stat-progress">
                         <div class="progress-track">
-                            <div class="progress-fill carbs-fill"></div>
+                            <div class="progress-fill carbs-fill" style="width: 0%"></div>
                         </div>
                     </div>
 
                     <p class="stat-footer">Repère : <strong>250 g</strong></p>
                 </article>
-
 
                 <article class="stat-card">
                     <div class="stat-top">
@@ -277,16 +274,16 @@
                         <span class="stat-mini-label">Lipides</span>
                     </div>
 
-                    <p class="stat-label">Apport en lipides</p>
+                    <p class="stat-label">Apport en lipides (estimé)</p>
 
                     <div class="stat-number">
-                        <strong>38</strong>
+                        <strong id="bilan-lipides">0</strong>
                         <span>g</span>
                     </div>
 
                     <div class="stat-progress">
                         <div class="progress-track">
-                            <div class="progress-fill fat-fill"></div>
+                            <div class="progress-fill fat-fill" style="width: 0%"></div>
                         </div>
                     </div>
 
@@ -294,6 +291,7 @@
                 </article>
 
             </div>
+            <p class="bilan-info" id="bilan-info" role="status"></p>
         </section>
 
 
@@ -306,62 +304,71 @@
                 <div class="panel-heading">
                     <div>
                         <span class="eyebrow">TON ÉQUILIBRE</span>
-                        <h2>Mon énergie</h2>
+                        <h2>Mon équilibre</h2>
                     </div>
-
-                    <button class="more-button" aria-label="Plus d'options">
-                        <i class="fa-solid fa-ellipsis"></i>
-                    </button>
                 </div>
 
                 <div class="calorie-content">
-
-                    <div class="calorie-ring">
+                    <div class="calorie-ring" id="anneau-familles">
                         <div class="ring-inner">
-                            <span>CONSOMMÉ</span>
-                            <strong>1 250</strong>
-                            <small>kcal</small>
+                            <span>FAMILLES</span>
+                            <strong id="bilan-anneau">0</strong>
+                            <small>sur 5 aujourd'hui</small>
                         </div>
                     </div>
 
                     <div class="calorie-details">
-                        <div class="detail-line">
-                            <span class="detail-dot consumed-dot"></span>
-                            <div>
-                                <span>Consommées</span>
-                                <strong>1 250 kcal</strong>
-                            </div>
-                        </div>
-
-                        <div class="detail-line">
+                        <div class="detail-line" data-famille="legumes">
                             <span class="detail-dot remaining-dot"></span>
                             <div>
-                                <span>Repère restant</span>
-                                <strong>750 kcal</strong>
+                                <span>Légumes</span>
+                                <strong>Pas encore</strong>
                             </div>
                         </div>
 
-                        <div class="detail-line">
-                            <span class="detail-dot target-dot"></span>
+                        <div class="detail-line" data-famille="fruits">
+                            <span class="detail-dot remaining-dot"></span>
                             <div>
-                                <span>Repère journalier</span>
-                                <strong>2 000 kcal</strong>
+                                <span>Fruits</span>
+                                <strong>Pas encore</strong>
+                            </div>
+                        </div>
+
+                        <div class="detail-line" data-famille="feculents">
+                            <span class="detail-dot remaining-dot"></span>
+                            <div>
+                                <span>Féculents</span>
+                                <strong>Pas encore</strong>
+                            </div>
+                        </div>
+
+                        <div class="detail-line" data-famille="proteines">
+                            <span class="detail-dot remaining-dot"></span>
+                            <div>
+                                <span>Protéines</span>
+                                <strong>Pas encore</strong>
+                            </div>
+                        </div>
+
+                        <div class="detail-line" data-famille="laitiers">
+                            <span class="detail-dot remaining-dot"></span>
+                            <div>
+                                <span>Produits laitiers</span>
+                                <strong>Pas encore</strong>
                             </div>
                         </div>
                     </div>
-
                 </div>
 
                 <div class="insight-box">
                     <div class="insight-icon">
                         <i class="fa-solid fa-lightbulb"></i>
                     </div>
-                    <p>
+                    <p id="bilan-conseil">
                         Un suivi est un outil pour mieux comprendre tes habitudes,
                         pas une obligation de respecter un chiffre exact.
                     </p>
                 </div>
-
             </article>
 
 
@@ -376,63 +383,8 @@
 
                 </div>
 
-                <div class="meal-list">
-
-                    <div class="meal-item">
-                        <div class="meal-visual breakfast-visual">
-                            <i class="fa-solid fa-mug-hot"></i>
-                        </div>
-
-                        <div class="meal-info">
-                            <span class="meal-time">08:30 · PETIT-DÉJEUNER</span>
-                            <strong>Petit-déjeuner</strong>
-                            <span>Yaourt, banane et céréales</span>
-                        </div>
-
-                        <div class="meal-calories">
-                            <strong>320</strong>
-                            <span>kcal</span>
-                        </div>
-                    </div>
-
-                    <div class="meal-divider"></div>
-
-                    <div class="meal-item">
-                        <div class="meal-visual lunch-visual">
-                            <i class="fa-solid fa-bowl-food"></i>
-                        </div>
-
-                        <div class="meal-info">
-                            <span class="meal-time">12:30 · DÉJEUNER</span>
-                            <strong>Déjeuner CROUS</strong>
-                            <span>Riz, poulet et légumes</span>
-                        </div>
-
-                        <div class="meal-calories">
-                            <strong>650</strong>
-                            <span>kcal</span>
-                        </div>
-                    </div>
-
-                    <div class="meal-divider"></div>
-
-                    <div class="meal-item">
-                        <div class="meal-visual snack-visual">
-                            <i class="fa-solid fa-apple-whole"></i>
-                        </div>
-
-                        <div class="meal-info">
-                            <span class="meal-time">16:00 · COLLATION</span>
-                            <strong>Petite collation</strong>
-                            <span>Une pomme et quelques amandes</span>
-                        </div>
-
-                        <div class="meal-calories">
-                            <strong>280</strong>
-                            <span>kcal</span>
-                        </div>
-                    </div>
-
+                <div class="meal-list" id="liste-repas">
+                    <p class="repas-vide">Aucun repas scanné aujourd'hui.</p>
                 </div>
 
                 <a href="scanner.html" class="add-meal-button">
@@ -570,6 +522,8 @@
 <script src="js/session.js"></script>
 <script src="js/eau.js"></script>
 <script src="js/accueil-eau.js"></script>
+<script src="js/repas.js"></script>
+<script src="js/accueil-repas.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

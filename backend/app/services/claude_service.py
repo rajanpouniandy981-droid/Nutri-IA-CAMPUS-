@@ -27,8 +27,11 @@ Regarde attentivement la photo de ce plateau repas étudiant.
 Ton rôle :
 1. Identifie le titre général du plat (ex: "Steak haché, Frites & Salade").
 2. Liste les aliments reconnus sous forme d'une liste simple de textes.
-3. Donne une estimation globale des calories (un simple nombre entier, ex: 650)
-   et des protéines en grammes (un simple nombre entier, ex: 28).
+3. Donne une estimation globale des calories (un simple nombre entier, ex: 650),
+   des protéines, des glucides et des lipides en grammes (des nombres entiers).
+   Indique aussi, par vrai ou faux, quelles familles d'aliments sont présentes sur le plateau :
+   legumes, fruits, feculents (pain, riz, pâtes, pommes de terre...), proteines (viande, poisson,
+   œufs, légumineuses...) et laitiers (fromage, yaourt, lait).
 4. Donne un verdict rapide en 4-5 mots (ex: "Énergétique mais manque de fruits !").
 5. ET SURTOUT : Rédige un message court (2-3 phrases max) pour la bulle de dialogue de la mascotte :
    - Parle directement à l'étudiant comme un pote de promo sympa et encourageant.
@@ -50,6 +53,9 @@ Réponds STRICTEMENT sous ce format JSON (aucun texte avant ou après) :
   "foods_detected": ["Aliment 1", "Aliment 2"],
   "estimated_calories": 650,
   "estimated_proteins": 28,
+  "estimated_carbs": 80,
+  "estimated_fats": 22,
+  "food_groups": {"legumes": true, "fruits": false, "feculents": true, "proteines": true, "laitiers": false},
   "quick_verdict": "Verdict court"
 }
 """
@@ -112,15 +118,29 @@ async def _appeler_claude(contenu: list[dict], effort: str) -> dict:
     return _extraire_json(texte)
 
 
+FAMILLES_ALIMENTS = ("legumes", "fruits", "feculents", "proteines", "laitiers")
+
+
 async def analyze_tray_with_mascot(image_bytes: bytes, mime_type: str = "image/jpeg") -> dict:
     img_b64 = base64.standard_b64encode(_convertir_en_jpeg(image_bytes)).decode("utf-8")
-    return await _appeler_claude(
+    resultat = await _appeler_claude(
         [
             {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": img_b64}},
             {"type": "text", "text": PROMPT_MASCOTTE},
         ],
         effort="low",  # tâche simple : réponse rapide et peu coûteuse
     )
+    # L'IA peut renvoyer 28.5 ou "28" : on garde des entiers, ou rien si c'est illisible
+    for cle in ("estimated_calories", "estimated_proteins", "estimated_carbs", "estimated_fats"):
+        try:
+            resultat[cle] = max(0, round(float(resultat[cle])))
+        except (KeyError, TypeError, ValueError):
+            resultat[cle] = None
+    groupes = resultat.get("food_groups")
+    resultat["food_groups"] = {
+        g: bool(groupes.get(g)) for g in FAMILLES_ALIMENTS
+    } if isinstance(groupes, dict) else {}
+    return resultat
 
 
 # ---------- Analyse du rythme de vie (page « Mon profil ») ----------

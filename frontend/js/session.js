@@ -123,7 +123,8 @@ window.Session = (() => {
                     <label class="case">
                         <input type="checkbox" name="general" required>
                         <span><strong>Obligatoire.</strong> J'accepte que Nutri'IA enregistre mon compte, mes activités sportives,
-                        l'eau que je bois, mes listes de courses et ma réserve, ainsi que les réponses que je choisis
+                        l'eau que je bois, les repas que je scanne (le résultat de l'analyse, jamais la photo),
+                        mes listes de courses et ma réserve, ainsi que les réponses que je choisis
                         de donner sur mon rythme de vie, pour me faire des conseils, comme expliqué dans la
                         <a href="confidentialite.html" target="_blank">politique de confidentialité</a>.</span>
                     </label>

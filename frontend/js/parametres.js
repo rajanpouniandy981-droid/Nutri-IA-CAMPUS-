@@ -287,7 +287,7 @@
     }
 
     $("exporter").addEventListener("click", async () => {
-        const tables = ["profils", "pesees", "activites", "eau", "push_abonnements", "courses"];
+        const tables = ["profils", "pesees", "activites", "eau", "push_abonnements", "courses", "repas"];
         const resultats = await Promise.all(tables.map(t => sb.from(t).select("*")));
         const erreur = resultats.find(r => r.error);
         if (erreur) return message("Erreur : " + erreur.error.message, true);
@@ -322,13 +322,14 @@
     });
 
     $("effacer-activite").addEventListener("click", async () => {
-        if (!confirm("Effacer toutes tes activités et ton historique d'eau ? C'est définitif.")) return;
+        if (!confirm("Effacer toutes tes activités, ton historique d'eau et tes repas scannés ? C'est définitif.")) return;
         const r = await Promise.all([
             sb.from("activites").delete().eq("user_id", utilisateur.id),
             sb.from("eau").delete().eq("user_id", utilisateur.id),
+            sb.from("repas").delete().eq("user_id", utilisateur.id),
         ]);
         const erreur = r.find(x => x.error);
-        message(erreur ? "Erreur : " + erreur.error.message : "Activités et historique d'eau effacés.", !!erreur);
+        message(erreur ? "Erreur : " + erreur.error.message : "Activités, historique d'eau et repas effacés.", !!erreur);
     });
 
     $("supprimer-compte").addEventListener("click", async () => {
