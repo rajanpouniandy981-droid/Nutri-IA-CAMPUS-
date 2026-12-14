@@ -3095,3 +3095,63 @@ a {
     color: var(--jade-dark);
     font-weight: 700;
 }
+
+/* ---------- Choix de la période du bilan ---------- */
+.choix-periode {
+    display: inline-flex;
+    gap: 4px;
+    margin-top: 14px;
+    padding: 4px;
+    background: #EEF1EA;
+    border-radius: 999px;
+}
+
+.choix-periode button {
+    border: none;
+    background: transparent;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.choix-periode button.actif {
+    background: var(--white);
+    color: var(--deep-green);
+    box-shadow: 0 2px 8px rgba(23, 63, 50, 0.08);
+}
+
+.bilan-habitudes {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+.bilan-habitudes[hidden] { display: none; }
+
+.bilan-habitudes div {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 10px;
+    align-items: center;
+}
+
+.bilan-habitudes i {
+    grid-row: span 2;
+    color: var(--jade-dark);
+    font-size: 18px;
+}
+
+.bilan-habitudes span { color: var(--muted); font-size: 12px; }
+.bilan-habitudes strong { color: var(--deep-green); font-size: 18px; }
+
+@media (max-width: 900px) {
+    .bilan-habitudes { grid-template-columns: repeat(2, 1fr); }
+}

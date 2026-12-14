@@ -180,7 +180,12 @@
                 <div>
                     <span class="eyebrow">TON BILAN DU JOUR</span>
                     <h2>Vue d'ensemble</h2>
-                    <p>Voici où tu en es aujourd'hui.</p>
+                    <p id="bilan-sous-titre">Voici où tu en es aujourd'hui.</p>
+                    <div class="choix-periode" role="tablist" aria-label="Période du bilan">
+                        <button type="button" role="tab" class="actif" aria-selected="true" data-periode="1">Aujourd'hui</button>
+                        <button type="button" role="tab" aria-selected="false" data-periode="7">7 jours</button>
+                        <button type="button" role="tab" aria-selected="false" data-periode="30">30 jours</button>
+                    </div>
                 </div>
 
                 <button id="current-goal-badge" class="date-button" type="button">
@@ -199,7 +204,7 @@
                         <div class="stat-icon calorie-icon">
                             <i class="fa-solid fa-utensils"></i>
                         </div>
-                        <span class="stat-status">Aujourd'hui</span>
+                        <span class="stat-status" id="bilan-periode-label">Aujourd'hui</span>
                     </div>
 
                     <p class="stat-label">Repas scannés</p>
@@ -215,7 +220,7 @@
                         </div>
                     </div>
 
-                    <p class="stat-footer">Familles d'aliments : <strong id="bilan-familles">0 / 5</strong></p>
+                    <p class="stat-footer"><span id="bilan-familles-label">Familles d'aliments</span> : <strong id="bilan-familles">0 / 5</strong></p>
                 </article>
 
                 <article class="stat-card">
@@ -291,6 +296,7 @@
                 </article>
 
             </div>
+            <div class="bilan-habitudes" id="bilan-habitudes" hidden></div>
             <p class="bilan-info" id="bilan-info" role="status"></p>
         </section>
 

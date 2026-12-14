@@ -49,17 +49,24 @@ window.Repas = (() => {
         return { etat: "enregistre" };
     }
 
-    // Repas d'aujourd'hui (heure locale), du plus ancien au plus récent
-    async function aujourdhui() {
+    // Début de la période : minuit, il y a (jours - 1) jours (1 = aujourd'hui seulement)
+    function debutPeriode(jours) {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - (jours - 1));
+        return d;
+    }
+
+    // Repas de la période (heure locale), du plus ancien au plus récent
+    async function periode(jours = 1) {
         const c = await compte();
         if (c.etat !== "ok") return c;
-        const minuit = new Date();
-        minuit.setHours(0, 0, 0, 0);
         const { data, error } = await Session.sb.from("repas").select("*")
-            .gte("mange_le", minuit.toISOString()).order("mange_le", { ascending: true });
+            .gte("mange_le", debutPeriode(jours).toISOString()).order("mange_le", { ascending: true });
         if (error) return { etat: "erreur", message: error.message };
         return { etat: "ok", repas: data };
     }
+    const aujourdhui = () => periode(1);
 
     async function supprimer(id) {
         const { error } = await Session.sb.from("repas").delete().eq("id", id);
@@ -79,5 +86,5 @@ window.Repas = (() => {
         };
     }
 
-    return { FAMILLES, enregistrer, aujourdhui, supprimer, bilan };
+    return { FAMILLES, enregistrer, aujourdhui, periode, debutPeriode, supprimer, bilan };
 })();

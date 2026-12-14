@@ -690,3 +690,22 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
     .ajout-ligne { grid-template-columns: 1fr 1fr; }
     .ajout-ligne input[name="nom"] { grid-column: 1 / -1; }
 }
+
+/* ---------- Valeur de la réserve ---------- */
+.valeur-reserve { margin-bottom: 18px; display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: 18px; align-items: center; }
+.valeur-total { display: flex; flex-direction: column; gap: 4px; }
+.valeur-total span { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+.valeur-total strong { font-size: 34px; color: var(--deep-green); }
+.valeur-total small { color: var(--muted); font-size: 12px; }
+.valeur-detail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.valeur-detail li { background: #F4F1E8; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.valeur-detail li i { color: var(--jade-dark); }
+.valeur-detail li strong { color: var(--deep-green); font-size: 18px; }
+.valeur-manque, .valeur-reserve .erreur { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.valeur-reserve .erreur:empty { display: none; }
+.champ-prix { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.champ-prix input { width: 72px; padding: 5px 6px; font-size: 13px; }
+@media (max-width: 700px) {
+    .valeur-reserve { grid-template-columns: 1fr; }
+    .valeur-detail { grid-template-columns: 1fr 1fr 1fr; }
+}
