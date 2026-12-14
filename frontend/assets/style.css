@@ -3269,3 +3269,22 @@ a {
 .scanner-verrouille .upload-zone,
 .scanner-verrouille #remove-image { pointer-events: none; opacity: .7; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Supprimer un repas du jour (Accueil → Mes repas) */
+.meal-item .meal-info { flex: 1; min-width: 0; }
+.meal-supprimer {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 7px 9px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.meal-supprimer:hover { color: var(--coral); border-color: var(--coral); }
+.meal-supprimer.confirmer { background: var(--coral); border-color: var(--coral); color: #fff; }
+.meal-supprimer:disabled { opacity: .6; cursor: wait; }

@@ -124,6 +124,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const heure = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
             const quand = jours === 1 ? heure : `${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} · ${heure}`;
             const n = Math.min(i, ICONES.length - 1);
+            // Seuls les repas du jour peuvent être supprimés
+            const duJour = jourDe(r.mange_le) === jourDe(new Date().toISOString());
             return `${i ? '<div class="meal-divider"></div>' : ""}
                 <div class="meal-item">
                     <div class="meal-visual ${FONDS[n]}"><i class="fa-solid ${ICONES[n]}"></i></div>
@@ -133,9 +135,37 @@ document.addEventListener("DOMContentLoaded", () => {
                         <span class="meal-aliments">${esc((r.aliments || []).join(", "))}</span>
                         ${r.verdict ? `<span class="meal-verdict">${esc(r.verdict)}</span>` : ""}
                     </div>
+                    ${duJour ? `<button type="button" class="meal-supprimer" data-supprimer-repas="${esc(r.id)}"
+                        aria-label="Supprimer le repas « ${esc(r.titre)} »" title="Supprimer ce repas">
+                        <i class="fa-solid fa-trash-can"></i></button>` : ""}
                 </div>`;
         }).join("") + (jours > 1 && repas.length > 6 ? `<p class="repas-vide">… et ${repas.length - 6} autres repas sur la période.</p>` : "");
     }
+
+    // Suppression d'un repas du jour : 1er clic = « Supprimer ? », 2e clic = supprimé
+    $("liste-repas").addEventListener("click", async e => {
+        const bouton = e.target.closest("[data-supprimer-repas]");
+        if (!bouton) return;
+        if (!bouton.classList.contains("confirmer")) {
+            bouton.classList.add("confirmer");
+            bouton.innerHTML = '<i class="fa-solid fa-trash-can"></i> Supprimer ?';
+            clearTimeout(bouton._minuteur);
+            bouton._minuteur = setTimeout(() => {
+                bouton.classList.remove("confirmer");
+                bouton.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+            }, 4000);
+            return;
+        }
+        clearTimeout(bouton._minuteur);
+        bouton.disabled = true;
+        try {
+            await Repas.supprimer(bouton.dataset.supprimerRepas);
+            await charger();
+        } catch (err) {
+            bouton.disabled = false;
+            $("bilan-info").textContent = "Le repas n'a pas pu être supprimé : " + err.message;
+        }
+    });
 
     // Eau et activité sur la période (connecté·e seulement)
     async function afficherHabitudes() {
