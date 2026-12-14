@@ -8,7 +8,7 @@ from backend.app.api.profil import router as profil_router
 from backend.app.api.courses import router as courses_router
 
 app = FastAPI(
-    title="Nutri'IA Campus API",
+    title="Nutr'ia Campus API",
     description="API Backend pour l'analyse des plateaux CROUS avec mascotte IA",
     version="1.0.0"
 )
@@ -31,7 +31,7 @@ app.include_router(courses_router, prefix="/api", tags=["Courses"])
 @app.get("/")
 def home():
     return {
-        "message": "Bienvenue sur l'API de Nutri'IA Campus ! 🌱",
+        "message": "Bienvenue sur l'API de Nutr'ia Campus ! 🌱",
         "documentation": "Rendez-vous sur /docs pour tester l'analyse d'image."
     }
 
@@ -42,7 +42,7 @@ def home():
 async def configuration_manquante(request, exc: RuntimeError):
     print(f"Configuration manquante : {exc}")
     return JSONResponse(status_code=503, content={
-        "detail": "Le serveur n'est pas encore complètement configuré. Préviens l'équipe Nutri'IA."
+        "detail": "Le serveur n'est pas encore complètement configuré. Préviens l'équipe Nutr'ia."
     })
 
 

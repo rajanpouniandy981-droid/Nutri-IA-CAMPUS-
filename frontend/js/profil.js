@@ -30,7 +30,7 @@
         const age = Sante.age(profil.date_naissance);
         if (age !== null) details.push(`${age} ans`);
         const depuis = new Date(utilisateur.created_at || profil.consentement_at);
-        details.push(`Sur Nutri'IA depuis ${depuis.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}`);
+        details.push(`Sur Nutr'ia depuis ${depuis.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}`);
         $("details-profil").textContent = details.join(" · ");
         if (profil.phrase_liana) {
             $("phrase-liana").textContent = "« " + profil.phrase_liana + " »";

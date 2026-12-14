@@ -6,7 +6,7 @@ self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", event => {
-    let donnees = { titre: "Nutri'IA", message: "Pense à boire un verre d'eau 💧", lien: "activite.html" };
+    let donnees = { titre: "Nutr'ia", message: "Pense à boire un verre d'eau 💧", lien: "activite.html" };
     try {
         donnees = { ...donnees, ...event.data.json() };
     } catch (e) { /* message vide ou texte brut : on garde le message par défaut */ }

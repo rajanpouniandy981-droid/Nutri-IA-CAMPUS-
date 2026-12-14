@@ -28,7 +28,7 @@ window.Session = (() => {
         ecran().innerHTML = `
             <div class="carte-session">
                 <img class="mascotte-session" src="Tortue marine souriante en train de saluer.png" alt="">
-                <h1>Ton espace Nutri'IA</h1>
+                <h1>Ton espace Nutr'ia</h1>
                 <p class="discret">Connecte-toi pour suivre ton hydratation et tes activités.</p>
                 <div class="onglets" role="tablist">
                     <button type="button" class="onglet actif" data-mode="connexion">Connexion</button>
@@ -97,7 +97,7 @@ window.Session = (() => {
             <div class="carte-session">
                 <img class="mascotte-session" src="Tortue marine souriante en train de saluer.png" alt="">
                 <h1>Connexion bientôt disponible</h1>
-                <p>Les comptes ne sont pas encore activés sur cette version de Nutri'IA.</p>
+                <p>Les comptes ne sont pas encore activés sur cette version de Nutr'ia.</p>
                 <p class="discret petit">Pour l'équipe : renseigner <code>SUPABASE_URL</code> et
                 <code>SUPABASE_ANON_KEY</code> dans <code>frontend/js/config.js</code>
                 (voir <code>docs/mise-en-place-profil-activite.md</code>).</p>
@@ -122,11 +122,11 @@ window.Session = (() => {
         ecran().innerHTML = `
             <div class="carte-session large">
                 <h1>Avant de commencer</h1>
-                <p>Nutri'IA enregistre des informations sur toi. Tu choisis ce que tu acceptes :</p>
+                <p>Nutr'ia enregistre des informations sur toi. Tu choisis ce que tu acceptes :</p>
                 <form id="form-consentement" class="formulaire">
                     <label class="case">
                         <input type="checkbox" name="general" required>
-                        <span><strong>Obligatoire.</strong> J'accepte que Nutri'IA enregistre mon compte, mes activités sportives,
+                        <span><strong>Obligatoire.</strong> J'accepte que Nutr'ia enregistre mon compte, mes activités sportives,
                         l'eau que je bois, les repas que je scanne (le résultat de l'analyse, jamais la photo),
                         mes listes de courses et ma réserve, ma Boussole LIANA (et ma phrase LIANA si je la donne), ainsi que les réponses que je choisis
                         de donner sur mon rythme de vie, pour me faire des conseils, comme expliqué dans la

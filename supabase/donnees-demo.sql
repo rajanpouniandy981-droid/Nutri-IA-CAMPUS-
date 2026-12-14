@@ -1,5 +1,5 @@
 -- ============================================================
--- Nutri'IA Campus : 30 jours de suivi de démonstration
+-- Nutr'ia Campus : 30 jours de suivi de démonstration
 -- À lancer dans Supabase > SQL Editor (bouton "Run").
 -- Seule chose à changer : l'adresse email ligne 14 (dans Supabase seulement :
 -- ne la remplace JAMAIS ici avant un commit, ce fichier est public sur GitHub).

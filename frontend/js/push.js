@@ -91,7 +91,7 @@ window.Push = (() => {
             actif: ["Les rappels d'hydratation sont activés sur cet appareil.", "Désactiver", true],
             inactif: ["Reçois un rappel quand tu bois trop peu, après le sport, ou si ton poids baisse vite (souvent de l'eau perdue). Jamais pendant les repas.", "Activer les rappels", true],
             bloque: ["Les notifications sont bloquées. Autorise-les dans les réglages de ton navigateur pour ce site.", null, false],
-            a_installer: ["Sur iPhone : touche Partager puis « Sur l'écran d'accueil », ouvre Nutri'IA depuis l'icône, et reviens ici.", null, false],
+            a_installer: ["Sur iPhone : touche Partager puis « Sur l'écran d'accueil », ouvre Nutr'ia depuis l'icône, et reviens ici.", null, false],
             indisponible: ["Ton navigateur ne gère pas les notifications push.", null, false],
         };
         const rafraichir = async () => {
