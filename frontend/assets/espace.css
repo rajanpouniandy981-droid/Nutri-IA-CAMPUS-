@@ -719,3 +719,12 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .boutons-photo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .boutons-photo label { cursor: pointer; }
 .choix-photo .erreur:empty { display: none; }
+
+/* ---------- Carte des sorties GPS ---------- */
+.carte-gps { height: 260px; border-radius: 16px; overflow: hidden; margin: 14px 0; border: 1px solid #E3E8DF; z-index: 0; }
+.carte-gps[hidden] { display: none; }
+.carte-historique { height: 220px; border-radius: 14px; overflow: hidden; margin-top: 10px; width: 100%; z-index: 0; }
+.accord-trace { margin: 10px 0; font-size: 13px; }
+.accord-trace[hidden] { display: none; }
+.liste li.avec-carte { flex-wrap: wrap; }
+.bouton-carte { border: 1px solid #D7E2D6; background: #F4F8F3; color: var(--deep-green); border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }

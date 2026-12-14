@@ -169,6 +169,21 @@
             <div id="carte-push"></div>
         </section>
 
+        <!-- TRACÉS GPS -->
+        <section class="carte">
+            <h2><i class="fa-solid fa-map-location-dot"></i> Tracés de mes sorties</h2>
+            <form class="formulaire">
+                <label class="interrupteur">
+                    <span>Garder le tracé GPS de mes sorties</span>
+                    <input type="checkbox" id="accord-trace">
+                </label>
+            </form>
+            <p class="discret petit">Facultatif. Le tracé sert seulement à revoir tes sorties sur une carte, dans « Ma journée ».
+            Les 200 premiers et derniers mètres ne sont jamais enregistrés, pour protéger ton adresse.
+            Retirer l'accord efface tous tes tracés ; les distances et durées restent.</p>
+            <p class="erreur" id="erreur-trace" role="alert"></p>
+        </section>
+
         <!-- DROITS RGPD -->
         <section class="carte">
             <h2><i class="fa-solid fa-scale-balanced"></i> Mes données et mes droits</h2>

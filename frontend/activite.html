@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
     <link rel="stylesheet" href="assets/style.css">
     <link rel="stylesheet" href="assets/espace.css">
 </head>
@@ -78,6 +79,13 @@
                 <div><strong id="gps-distance">0,00</strong><span>km</span></div>
                 <div><strong id="gps-vitesse">0,0</strong><span>km/h moy.</span></div>
             </div>
+            <div class="carte-gps" id="gps-carte" hidden></div>
+            <label class="case accord-trace" id="accord-trace" hidden>
+                <input type="checkbox" id="garder-trace">
+                <span><strong>Facultatif.</strong> Garder le tracé de mes sorties dans mon compte pour le revoir sur une carte.
+                Pour protéger ton adresse, les 200 premiers et derniers mètres ne sont jamais enregistrés.
+                Tu peux retirer cet accord dans « Mon profil » : tous tes tracés sont alors effacés.</span>
+            </label>
             <p class="statut-gps" id="gps-statut">Garde l'écran allumé pendant la sortie : le navigateur coupe le GPS quand l'écran s'éteint.</p>
             <p class="erreur" id="gps-erreur" role="alert"></p>
             <div class="actions-ligne">
@@ -162,6 +170,8 @@
 <script src="js/session.js"></script>
 <script src="js/eau.js"></script>
 <script src="js/push.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/carte.js"></script>
 <script src="js/activite.js"></script>
 </body>
 </html>

@@ -192,6 +192,9 @@
             calories: Sante.calories(a.id, etat.poids, duree, form.intensite.value),
             source: form.source.value,
         };
+        // Tracé : seulement pour une sortie GPS, avec l'accord dédié, sans le début ni la fin
+        const tracePrivee = ligne.source === "gps" && profil.consentement_trace_at ? Carte.versionPrivee(traceEnAttente) : null;
+        if (tracePrivee) ligne.trace = tracePrivee;
         if (new Date(ligne.debut) > new Date()) {
             $("erreur-activite").textContent = "La date de début est dans le futur.";
             return;
@@ -204,13 +207,40 @@
             $("erreur-activite").textContent = "Erreur : " + error.message;
             return;
         }
-        $("succes-activite").textContent = `Activité enregistrée ! Bois environ ${Format.nombre(Sante.eauApresEffortMl(ligne.intensite, duree))} mL dans l'heure 💧`;
+        traceEnAttente = null;
+        $("succes-activite").textContent = `${tracePrivee ? "Activité et tracé enregistrés" : "Activité enregistrée"} ! Bois environ ${Format.nombre(Sante.eauApresEffortMl(ligne.intensite, duree))} mL dans l'heure 💧`;
         reinitialiserFormulaire();
         await toutRafraichir();
     });
 
     // ---------- Suivi GPS ----------
-    const gps = { suivi: null, actif: false, debut: null, tempsMs: 0, repriseA: null, metres: 0, dernier: null, verrou: null, minuteur: null };
+    const gps = { suivi: null, actif: false, debut: null, tempsMs: 0, repriseA: null, metres: 0, dernier: null, verrou: null, minuteur: null,
+        trace: [], carte: null };
+    let traceEnAttente = null; // tracé de la dernière sortie terminée, gardé jusqu'à l'enregistrement du formulaire
+
+    // ---------- Accord pour garder le tracé (séparé, facultatif) ----------
+    function afficherAccordTrace() {
+        $("accord-trace").hidden = Carte.disponible() === false;
+        $("garder-trace").checked = Boolean(profil.consentement_trace_at);
+    }
+
+    $("garder-trace").addEventListener("change", async e => {
+        const valeur = e.target.checked ? new Date().toISOString() : null;
+        if (!valeur && !confirm("Retirer ton accord ? Tous les tracés déjà enregistrés seront effacés.")) {
+            e.target.checked = true;
+            return;
+        }
+        const { error } = await sb.from("profils").update({ consentement_trace_at: valeur }).eq("user_id", utilisateur.id);
+        if (error) {
+            e.target.checked = !e.target.checked;
+            $("gps-erreur").textContent = /column|schema/i.test(error.message)
+                ? "Le tracé ne peut pas encore être gardé : la base de données doit être mise à jour."
+                : "Erreur : " + error.message;
+            return;
+        }
+        profil.consentement_trace_at = valeur;
+        if (!valeur) await toutRafraichir();
+    });
 
     function distanceMetres(a, b) {
         const R = 6371000, rad = x => x * Math.PI / 180;
@@ -244,6 +274,11 @@
             gps.metres += d;
         }
         gps.dernier = pos;
+        Carte.ajouterPoint(gps.trace, c.latitude, c.longitude);
+        if (gps.carte) {
+            gps.carte.ligne.setLatLngs(gps.trace);
+            gps.carte.carte.setView([c.latitude, c.longitude], Math.max(gps.carte.carte.getZoom(), 16));
+        }
         $("gps-statut").textContent = `Enregistrement… précision ${Math.round(c.accuracy)} m`;
     }
 
@@ -277,7 +312,12 @@
             return;
         }
         $("gps-erreur").textContent = "";
-        Object.assign(gps, { actif: true, debut: new Date(), tempsMs: 0, repriseA: Date.now(), metres: 0, dernier: null });
+        Object.assign(gps, { actif: true, debut: new Date(), tempsMs: 0, repriseA: Date.now(), metres: 0, dernier: null, trace: [] });
+        traceEnAttente = null;
+        $("gps-carte").hidden = false;
+        if (!gps.carte) gps.carte = Carte.creer($("gps-carte"));
+        gps.carte?.ligne.setLatLngs([]);
+        setTimeout(() => gps.carte?.carte.invalidateSize(), 50);
         gps.suivi = navigator.geolocation.watchPosition(surPosition, surErreurGps,
             { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
         gps.minuteur = setInterval(afficherGps, 1000);
@@ -321,6 +361,8 @@
         form.duree_min.value = Math.max(1, Math.round(gps.tempsMs / 60000));
         form.distance_km.value = (gps.metres / 1000).toFixed(2);
         form.source.value = "gps";
+        traceEnAttente = gps.trace.length >= 2 ? [...gps.trace] : null;
+        if (gps.carte && traceEnAttente) gps.carte.carte.fitBounds(gps.carte.ligne.getBounds(), { padding: [20, 20] });
         majChampsFormulaire();
         $("gps-statut").textContent = "Sortie terminée : vérifie les infos dans « Ajouter une activité » puis enregistre.";
         form.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -357,15 +399,27 @@
             if (a.calories) infos.push(`${Format.nombre(a.calories)} kcal`);
             if (a.source === "gps") infos.push("GPS");
             return `
-                <li>
+                <li class="${a.trace ? "avec-carte" : ""}">
                     <div class="icone-ronde"><i class="fa-solid ${Sante.activite(a.type).icone}"></i></div>
                     <div class="infos">
                         <strong>${esc(a.type)}</strong>
                         <span>${esc(quand)} · ${infos.map(esc).join(" · ")}</span>
                     </div>
+                    ${a.trace ? `<button class="bouton-carte" data-carte="${a.id}" aria-expanded="false"><i class="fa-solid fa-map-location-dot"></i> Carte</button>` : ""}
                     <button class="supprimer" data-supprimer="${a.id}" aria-label="Supprimer cette activité"><i class="fa-solid fa-trash"></i></button>
+                    ${a.trace ? `<div class="carte-historique" id="carte-${a.id}" hidden></div>` : ""}
                 </li>`;
         }).join("");
+        liste.querySelectorAll("[data-carte]").forEach(btn => btn.addEventListener("click", () => {
+            const zone = $("carte-" + btn.dataset.carte);
+            zone.hidden = !zone.hidden;
+            btn.setAttribute("aria-expanded", String(!zone.hidden));
+            if (!zone.hidden && !zone.dataset.prete) {
+                const a = activites.find(x => x.id === Number(btn.dataset.carte));
+                Carte.afficherTrace(zone, a.trace);
+                zone.dataset.prete = "1";
+            }
+        }));
         liste.querySelectorAll("[data-supprimer]").forEach(btn => btn.addEventListener("click", async () => {
             if (!confirm("Supprimer cette activité ?")) return;
             await sb.from("activites").delete().eq("id", Number(btn.dataset.supprimer));
@@ -438,6 +492,7 @@
     $("date-du-jour").textContent = (profil.prenom ? `Salut ${profil.prenom} ! ` : "")
         + new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
     await chargerPoids();
+    afficherAccordTrace();
     reinitialiserFormulaire();
     await toutRafraichir();
     Push.brancherCarte($("carte-push"));

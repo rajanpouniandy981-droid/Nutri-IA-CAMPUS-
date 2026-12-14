@@ -306,12 +306,31 @@
         await majProfil({ notifications_actives: e.target.checked });
     });
 
+    // ---------- Tracés GPS (accord séparé) ----------
+    $("accord-trace").addEventListener("change", async e => {
+        $("erreur-trace").textContent = "";
+        if (!e.target.checked && !confirm("Retirer ton accord ? Tous tes tracés GPS seront effacés.")) {
+            e.target.checked = true;
+            return;
+        }
+        try {
+            await majProfil({ consentement_trace_at: e.target.checked ? new Date().toISOString() : null });
+            afficherConsentement();
+        } catch (err) {
+            e.target.checked = !e.target.checked;
+            $("erreur-trace").textContent = /column|schema/i.test(err.message)
+                ? "Pas encore disponible : la base de données doit être mise à jour."
+                : "Erreur : " + err.message;
+        }
+    });
+
     // ---------- Droits RGPD ----------
     function afficherConsentement() {
         const date = d => new Date(d).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
         $("info-consentement").innerHTML = `Accord donné le ${esc(date(profil.consentement_at))}
             (version ${esc(profil.consentement_version)}).
-            ${profil.consentement_sante_at ? `Accord santé donné le ${esc(date(profil.consentement_sante_at))}.` : "Pas d'accord santé."}`;
+            ${profil.consentement_sante_at ? `Accord santé donné le ${esc(date(profil.consentement_sante_at))}.` : "Pas d'accord santé."}
+            ${profil.consentement_trace_at ? `Accord pour les tracés GPS donné le ${esc(date(profil.consentement_trace_at))}.` : "Pas d'accord pour les tracés GPS."}`;
     }
 
     function message(texte, erreur = false) {
@@ -395,6 +414,7 @@
         afficherSante();
         afficherConsentement();
         $("notifications-actives").checked = profil.notifications_actives;
+        $("accord-trace").checked = Boolean(profil.consentement_trace_at);
     }
 
     if (profil.consentement_sante_at) await chargerPesees();

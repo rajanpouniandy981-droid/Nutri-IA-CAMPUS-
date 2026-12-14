@@ -61,6 +61,13 @@ create table if not exists public.activites (
 );
 create index if not exists activites_user_date on public.activites (user_id, debut desc);
 
+-- Tracé GPS d'une sortie (facultatif, accord séparé : profils.consentement_trace_at).
+-- Liste de points [latitude, longitude] arrondis à 5 décimales (~1 m). Le début et la fin
+-- (200 m) sont retirés dans le navigateur avant l'envoi, pour ne pas révéler le domicile.
+alter table public.activites add column if not exists trace jsonb
+    check (jsonb_typeof(trace) = 'array' and octet_length(trace::text) <= 120000);
+alter table public.profils add column if not exists consentement_trace_at timestamptz;
+
 -- ---------- EAU BUE ----------
 create table if not exists public.eau (
     id          bigint generated always as identity primary key,
@@ -211,6 +218,37 @@ end $$;
 drop trigger if exists pesees_consentement on public.pesees;
 create trigger pesees_consentement before insert on public.pesees
     for each row execute function public.verifier_consentement_sante();
+
+-- Pas de tracé GPS sans l'accord dédié
+create or replace function public.verifier_consentement_trace() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+    if new.trace is not null and not exists (
+        select 1 from public.profils
+        where user_id = new.user_id and consentement_trace_at is not null
+    ) then
+        raise exception 'Accord requis pour enregistrer le tracé GPS.';
+    end if;
+    return new;
+end $$;
+
+drop trigger if exists activites_consentement_trace on public.activites;
+create trigger activites_consentement_trace before insert or update of trace on public.activites
+    for each row execute function public.verifier_consentement_trace();
+
+-- Retrait de l'accord : tous les tracés de la personne sont effacés aussitôt
+create or replace function public.effacer_traces_si_retrait() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+    if old.consentement_trace_at is not null and new.consentement_trace_at is null then
+        update public.activites set trace = null where user_id = new.user_id and trace is not null;
+    end if;
+    return new;
+end $$;
+
+drop trigger if exists profils_retrait_trace on public.profils;
+create trigger profils_retrait_trace after update of consentement_trace_at on public.profils
+    for each row execute function public.effacer_traces_si_retrait();
 
 -- ---------- CONSERVATION : suppression des comptes inactifs depuis 2 ans ----------
 -- Promis dans la politique de confidentialité (section 3). Les données liées
