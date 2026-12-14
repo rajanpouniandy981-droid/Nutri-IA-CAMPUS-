@@ -3159,3 +3159,85 @@ a {
 /* Photo de profil dans les avatars */
 .avatar.avec-photo { padding: 0; overflow: hidden; background: transparent; }
 .avatar.avec-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+
+/* =========================================
+   BARRE DE NAVIGATION EN HAUT (remplace le menu de gauche)
+   Mêmes styles que espace.css, pour que toutes les pages se ressemblent.
+========================================= */
+
+.entete-espace {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+}
+
+.entete-espace .barre {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.entete-espace .marque {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--deep-green);
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.entete-espace .marque i,
+.entete-espace .marque .brand-highlight { color: var(--jade-dark); }
+
+.nav-espace { display: flex; gap: 4px; overflow-x: auto; }
+
+.nav-espace a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nav-espace a:hover { background: var(--cream); color: var(--deep-green); }
+.nav-espace a.actif { background: var(--jade); color: var(--deep-green); }
+
+/* Le contenu prend toute la largeur, centré */
+.app.sans-menu .main-content { margin: 0 auto; max-width: 1240px; }
+
+/* Écran moyen : on garde le texte de la page active, les autres en icônes */
+@media (max-width: 1150px) {
+    .nav-espace a:not(.actif) span { display: none; }
+}
+
+@media (max-width: 760px) {
+    .nav-espace a span { display: none; }
+    .nav-espace { gap: 0; }
+    .nav-espace a { padding: 9px 8px; font-size: 15px; }
+    .entete-espace .barre { padding: 10px 10px; gap: 6px; }
+    .entete-espace .marque { font-size: 18px; }
+    .app.sans-menu .main-content { padding-bottom: 30px; }
+}
+
+/* Petit téléphone : le logo seul, pour que les 8 liens tiennent */
+@media (max-width: 400px) {
+    .entete-espace .marque { font-size: 0; gap: 0; }
+    .entete-espace .marque i { font-size: 20px; }
+    .nav-espace a { padding: 9px 7px; }
+}
