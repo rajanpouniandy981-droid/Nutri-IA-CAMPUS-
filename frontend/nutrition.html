@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ma nutrition — Nutri IA</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <meta name="theme-color" content="#173F32">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icones/icone-192.png">
+
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/nutrition.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body class="nutrition-page">
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+            <span>nutri<span class="brand-highlight">ia.</span></span>
+        </div>
+
+        <div class="sidebar-label">MENU PRINCIPAL</div>
+
+        <nav class="navigation">
+            <a href="index.html" class="nav-link">
+                <i class="fa-solid fa-house"></i>
+                <span>Accueil</span>
+            </a>
+
+            <a href="scanner.html" class="nav-link">
+                <i class="fa-solid fa-camera"></i>
+                <span>Scanner un repas</span>
+                <span class="new-tag">IA</span>
+            </a>
+
+            <a href="nutrition.html" class="nav-link active">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Ma nutrition</span>
+            </a>
+
+            <a href="activite.html" class="nav-link">
+                <i class="fa-solid fa-person-running"></i>
+                <span>Ma journée</span>
+            </a>
+
+            <a href="profil.html" class="nav-link">
+                <i class="fa-solid fa-user"></i>
+                <span>Mon profil</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-label second-label">DÉCOUVRIR</div>
+
+        <nav class="navigation">
+            <a href="jeux.html" class="nav-link">
+                <i class="fa-solid fa-gamepad"></i>
+                <span>Jeux nutrition</span>
+                <span class="nav-dot"></span>
+            </a>
+
+            <a href="courses.html" class="nav-link">
+                <i class="fa-solid fa-basket-shopping"></i>
+                <span>Mes courses</span>
+            </a>
+
+            <a href="reserve.html" class="nav-link">
+                <i class="fa-solid fa-box-archive"></i>
+                <span>Ma réserve</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="assistant-card">
+            <div class="assistant-icon">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <h3>Un petit conseil ?</h3>
+            <p>Ton assistant nutrition est là pour t'aider au quotidien.</p>
+            <a href="parametres.html#carte-rythme">Mes repères personnalisés <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <div class="sidebar-profile">
+            <div class="avatar">S</div>
+            <div class="profile-info">
+                <strong>Mon espace</strong>
+                <span>Étudiant·e</span>
+            </div>
+            <i class="fa-solid fa-ellipsis"></i>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content nutrition-main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="breadcrumb">
+                <span>Mon espace</span>
+                <i class="fa-solid fa-chevron-right"></i>
+                <strong>Ma nutrition</strong>
+            </div>
+
+            <div class="topbar-actions">
+                <a class="icon-button" href="parametres.html#carte-push" aria-label="Réglages des rappels">
+                    <i class="fa-regular fa-bell"></i>
+                </a>
+
+                <a class="topbar-profile" href="profil.html" style="text-decoration: none; color: inherit;">
+                    <div class="avatar small-avatar">S</div>
+                    <div>
+                        <strong>Bonjour !</strong>
+                        <span>Mon profil</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </a>
+            </div>
+        </header>
+
+
+        <!-- EN-TÊTE DE LA PAGE -->
+        <section class="nutrition-heading">
+            <div>
+                <span class="nutrition-eyebrow">TON ESPACE BIEN-ÊTRE</span>
+                <h1>Comprendre ton <em>équilibre.</em></h1>
+                <p>Un aperçu de tes habitudes alimentaires, à partir des repas que tu scannes.</p>
+            </div>
+
+            <div class="nutrition-date">
+                <i class="fa-regular fa-calendar"></i>
+                <span id="today-date">Aujourd'hui</span>
+            </div>
+        </section>
+
+
+        <!-- GRAND BILAN : L'ÉQUILIBRE DU JOUR (familles d'aliments, pas d'objectif de calories : regles/05) -->
+        <section class="calorie-overview">
+
+            <div class="calorie-overview-left">
+                <div class="overview-topline">
+                    <span class="overview-label">BILAN DU JOUR</span>
+                    <span class="overview-status"><i class="fa-solid fa-circle"></i> Journée en cours</span>
+                </div>
+
+                <h2>Ton équilibre du jour</h2>
+                <p class="overview-description">Chaque repas compte. Voici les familles d'aliments déjà au menu aujourd'hui.</p>
+
+                <div class="calorie-numbers">
+                    <div>
+                        <strong id="nb-repas">0</strong>
+                        <span>repas scannés</span>
+                    </div>
+                    <div class="calorie-separator"></div>
+                    <div>
+                        <strong id="nb-familles">0 / 5</strong>
+                        <span>familles d'aliments</span>
+                    </div>
+                </div>
+
+                <div class="calorie-progress-track">
+                    <div class="calorie-progress-fill" id="familles-barre"></div>
+                </div>
+
+                <div class="calorie-progress-caption">
+                    <span id="familles-liste">Aucune famille pour l'instant</span>
+                    <strong id="kcal-estimees">—</strong>
+                </div>
+            </div>
+
+            <div class="calorie-overview-right">
+                <div class="calorie-ring" id="anneau-equilibre">
+                    <div class="calorie-ring-inner">
+                        <i class="fa-solid fa-seedling"></i>
+                        <strong id="anneau-pourcent">0<span>%</span></strong>
+                        <small>des 5 familles</small>
+                    </div>
+                </div>
+                <span class="ring-caption">Légumes, fruits, féculents, protéines, laitiers</span>
+            </div>
+
+            <div class="calorie-decoration decoration-one"></div>
+            <div class="calorie-decoration decoration-two"></div>
+        </section>
+        <p class="nutrition-info" id="nutrition-info" role="status"></p>
+
+
+        <!-- NUTRIMENTS -->
+        <section class="macro-section">
+
+            <div class="nutrition-section-heading">
+                <div>
+                    <span class="nutrition-eyebrow">DANS TON ASSIETTE</span>
+                    <h2>La répartition de tes nutriments</h2>
+                    <p>Estimations de l'IA à partir de tes photos, comparées à des repères (pas des objectifs).</p>
+                </div>
+                <span class="data-period">AUJOURD'HUI</span>
+            </div>
+
+            <div class="macro-cards">
+
+                <article class="macro-card macro-protein">
+                    <div class="macro-card-top">
+                        <div class="macro-icon"><i class="fa-solid fa-dumbbell"></i></div>
+                        <span class="macro-tag">PROTÉINES</span>
+                    </div>
+                    <div class="macro-value"><span id="val-proteines">0</span> <small>g</small></div>
+                    <div class="macro-track"><span id="barre-proteines"></span></div>
+                    <div class="macro-bottom">
+                        <span>Repère d'une journée</span>
+                        <strong>≈ 90 g</strong>
+                    </div>
+                </article>
+
+                <article class="macro-card macro-carbs">
+                    <div class="macro-card-top">
+                        <div class="macro-icon"><i class="fa-solid fa-wheat-awn"></i></div>
+                        <span class="macro-tag">GLUCIDES</span>
+                    </div>
+                    <div class="macro-value"><span id="val-glucides">0</span> <small>g</small></div>
+                    <div class="macro-track"><span id="barre-glucides"></span></div>
+                    <div class="macro-bottom">
+                        <span>Repère d'une journée</span>
+                        <strong>≈ 250 g</strong>
+                    </div>
+                </article>
+
+                <article class="macro-card macro-fats">
+                    <div class="macro-card-top">
+                        <div class="macro-icon"><i class="fa-solid fa-droplet"></i></div>
+                        <span class="macro-tag">LIPIDES</span>
+                    </div>
+                    <div class="macro-value"><span id="val-lipides">0</span> <small>g</small></div>
+                    <div class="macro-track"><span id="barre-lipides"></span></div>
+                    <div class="macro-bottom">
+                        <span>Repère d'une journée</span>
+                        <strong>≈ 70 g</strong>
+                    </div>
+                </article>
+
+                <article class="macro-card macro-fiber">
+                    <div class="macro-card-top">
+                        <div class="macro-icon"><i class="fa-solid fa-seedling"></i></div>
+                        <span class="macro-tag">FRUITS &amp; LÉGUMES</span>
+                    </div>
+                    <div class="macro-value"><span id="val-vegetal">0</span> <small>repas</small></div>
+                    <div class="macro-track"><span id="barre-vegetal"></span></div>
+                    <div class="macro-bottom">
+                        <span>Repas avec des fruits ou des légumes</span>
+                        <strong>Repère : à chaque repas</strong>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+
+        <!-- GRAPHIQUES -->
+        <section class="nutrition-charts-grid">
+
+            <article class="nutrition-chart-card distribution-card">
+                <div class="chart-card-heading">
+                    <div>
+                        <span class="nutrition-eyebrow">COMPOSITION</span>
+                        <h3>Répartition des apports</h3>
+                    </div>
+                </div>
+
+                <div class="distribution-content">
+                    <div class="donut-container">
+                        <canvas id="macroChart" aria-label="Répartition protéines, glucides et lipides"></canvas>
+                        <div class="donut-center">
+                            <strong id="donut-centre">—</strong>
+                            <span>kcal estimées</span>
+                        </div>
+                    </div>
+
+                    <div class="chart-legend">
+                        <div class="legend-row">
+                            <span class="legend-color legend-purple"></span>
+                            <span>Protéines</span>
+                            <strong id="part-proteines">—</strong>
+                        </div>
+                        <div class="legend-row">
+                            <span class="legend-color legend-yellow"></span>
+                            <span>Glucides</span>
+                            <strong id="part-glucides">—</strong>
+                        </div>
+                        <div class="legend-row">
+                            <span class="legend-color legend-coral"></span>
+                            <span>Lipides</span>
+                            <strong id="part-lipides">—</strong>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+
+            <article class="nutrition-chart-card weekly-card">
+                <div class="chart-card-heading">
+                    <div>
+                        <span class="nutrition-eyebrow">TON ÉVOLUTION</span>
+                        <h3>Familles d'aliments par jour</h3>
+                    </div>
+
+                    <select id="chart-period" class="chart-period-select" aria-label="Période du graphique">
+                        <option value="7">7 derniers jours</option>
+                        <option value="30">30 derniers jours</option>
+                    </select>
+                </div>
+
+                <div class="weekly-chart-wrap">
+                    <canvas id="weeklyChart" aria-label="Nombre de familles d'aliments par jour"></canvas>
+                </div>
+
+                <div class="weekly-summary">
+                    <div>
+                        <span class="summary-dot"></span>
+                        <span>Familles d'aliments au menu (sur 5)</span>
+                    </div>
+                    <strong id="moyenne-periode">Moyenne : —</strong>
+                </div>
+            </article>
+
+        </section>
+
+
+        <!-- HYDRATATION ET CONSEIL -->
+        <section class="nutrition-bottom-grid">
+
+            <article class="hydration-card">
+                <div class="hydration-header">
+                    <div>
+                        <span class="nutrition-eyebrow">TON HYDRATATION</span>
+                        <h3>Un peu d'eau ?</h3>
+                    </div>
+                    <div class="hydration-icon"><i class="fa-solid fa-glass-water"></i></div>
+                </div>
+
+                <div class="hydration-content">
+                    <div class="water-visual">
+                        <div class="water-glass">
+                            <div class="water-fill"></div>
+                            <i class="fa-solid fa-droplet"></i>
+                        </div>
+                    </div>
+
+                    <div class="water-data">
+                        <strong id="water-count">0 <small>L</small></strong>
+                        <span id="water-goal">sur 2 L conseillés</span>
+                        <div class="water-progress"><span id="water-progress-fill"></span></div>
+                        <small id="water-percentage" role="status">0 % de ton objectif</small>
+                    </div>
+                </div>
+
+                <div class="water-actions">
+                    <button type="button" id="remove-water" aria-label="Annuler le dernier verre"><i class="fa-solid fa-minus"></i></button>
+                    <span>Ajouter un verre de 250 ml</span>
+                    <button type="button" id="add-water" aria-label="Ajouter un verre"><i class="fa-solid fa-plus"></i></button>
+                </div>
+            </article>
+
+
+            <article class="nutrition-insight-card">
+                <div class="insight-top">
+                    <div class="insight-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                    <span>LE CONSEIL NUTRI IA</span>
+                </div>
+
+                <h3 id="conseil-titre">Un équilibre qui se construit petit à petit.</h3>
+                <p id="conseil-texte">Scanne ton prochain repas pour voir quelles familles d'aliments tu as déjà eues aujourd'hui.</p>
+
+                <div class="insight-footer">
+                    <span><i class="fa-solid fa-heart"></i> Un conseil, pas une obligation</span>
+                    <a href="scanner.html" aria-label="Scanner un repas" style="color: inherit;"><i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </article>
+
+        </section>
+
+
+        <!-- RÉCAPITULATIF -->
+        <section class="nutrition-summary">
+            <div class="summary-heading">
+                <div>
+                    <span class="nutrition-eyebrow">EN UN COUP D'ŒIL</span>
+                    <h2>Ton tableau de bord</h2>
+                </div>
+                <span class="summary-date">Aujourd'hui</span>
+            </div>
+
+            <div class="summary-stats">
+                <div class="summary-stat">
+                    <div class="summary-stat-icon summary-meals"><i class="fa-solid fa-utensils"></i></div>
+                    <div><strong id="resume-repas">0</strong><span>Repas enregistrés</span></div>
+                </div>
+                <div class="summary-stat">
+                    <div class="summary-stat-icon summary-fruit"><i class="fa-solid fa-apple-whole"></i></div>
+                    <div><strong id="resume-familles">0 / 5</strong><span>Familles d'aliments au menu</span></div>
+                </div>
+                <div class="summary-stat">
+                    <div class="summary-stat-icon summary-move"><i class="fa-solid fa-person-running"></i></div>
+                    <div><strong id="resume-activite">—</strong><span>Activité notée aujourd'hui</span></div>
+                </div>
+            </div>
+        </section>
+
+
+        <footer class="footer nutrition-footer">
+            <div>
+                <span class="footer-logo"><i class="fa-solid fa-leaf"></i> nutriia.</span>
+                <span>Ton équilibre, à ton rythme.</span>
+            </div>
+            <span class="footer-right"><a href="confidentialite.html" style="color: inherit;">Confidentialité</a> · Fait avec soin <i class="fa-solid fa-heart"></i></span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sante.js"></script>
+<script src="js/session.js"></script>
+<script src="js/avatar.js"></script>
+<script src="js/eau.js"></script>
+<script src="js/repas.js"></script>
+<script src="js/nutrition.js"></script>
+</body>
+</html>
