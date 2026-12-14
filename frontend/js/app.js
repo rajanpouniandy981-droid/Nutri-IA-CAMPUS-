@@ -8,15 +8,19 @@ const API_URL = (window.NUTRI_CONFIG?.API_BASE || "https://nutri-ia-campus.onren
 const echapper = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const GOAL_STORAGE_KEY = "nutri_ia_user_goal";
 
+// Règle 05 : pas d'objectif de poids ni de régime (plus de « Sèche », « Perte de poids », « Prise de masse »)
 const OBJECTIFS = [
     "Équilibre & forme",
-    "Prise de masse",
-    "Sèche",
-    "Perte de poids"
+    "Énergie pour les cours",
+    "Sport & récupération",
+    "Découvrir et varier"
 ];
+// Anciens objectifs (enregistrés avant le changement) -> nouveaux
+const ANCIENS_OBJECTIFS = { "Prise de masse": "Sport & récupération", "Sèche": "Équilibre & forme", "Perte de poids": "Équilibre & forme" };
 
 function getCurrentGoal() {
-    return localStorage.getItem(GOAL_STORAGE_KEY) || "Équilibre & forme";
+    const g = localStorage.getItem(GOAL_STORAGE_KEY);
+    return OBJECTIFS.includes(g) ? g : (ANCIENS_OBJECTIFS[g] || "Équilibre & forme");
 }
 
 function afficherObjectif(goal) {
@@ -44,7 +48,9 @@ async function chargerObjectif() {
     if (!u) return;
     const { data, error } = await Session.sb.from("profils").select("objectif").eq("user_id", u.id).maybeSingle();
     if (error || !data) return;
-    if (data.objectif && OBJECTIFS.includes(data.objectif)) {
+    if (ANCIENS_OBJECTIFS[data.objectif]) {
+        saveUserGoal(ANCIENS_OBJECTIFS[data.objectif]); // ancien objectif de poids : remplacé
+    } else if (data.objectif && OBJECTIFS.includes(data.objectif)) {
         localStorage.setItem(GOAL_STORAGE_KEY, data.objectif);
         afficherObjectif(data.objectif);
     } else {
@@ -85,8 +91,9 @@ async function analyzeMealFile(file, onSuccessCallback, description = null) {
 
         const data = await response.json();
         // Photo affichée à côté du résultat (aperçu local, rien n'est stocké)
-        showModalResult(data, getCurrentGoal(), file ? URL.createObjectURL(file) : null);
-        enregistrerRepas(data);
+        scanActuel = { data, photoUrl: file ? URL.createObjectURL(file) : null, repasId: null, retires: [] };
+        showModalResult(data, getCurrentGoal(), scanActuel.photoUrl);
+        scanActuel.enregistrement = enregistrerRepas(data);
 
         if (typeof onSuccessCallback === "function") {
             onSuccessCallback(data);
@@ -306,27 +313,12 @@ function showGoalModal() {
     overlay.classList.add("active");
 }
 
-function getCaloriesVerdict(cal, goal) {
-    if (!cal) return "À vérifier";
-    if (goal === "Prise de masse") {
-        if (cal < 650) return "Pas assez de calories ⚠️";
-        if (cal > 1100) return "Trop de calories 🔺";
-        return "Assez de calories ✅";
-    }
-    if (goal === "Sèche" || goal === "Perte de poids") {
-        if (cal < 350) return "Pas assez de calories ⚠️";
-        if (cal > 650) return "Trop de calories 🔺";
-        return "Assez de calories ✅";
-    }
-    if (cal < 500) return "Pas assez de calories ⚠️";
-    if (cal > 850) return "Trop de calories 🔺";
-    return "Assez de calories ✅";
-}
-
-function getProteinsVerdict(prot) {
-    if (prot === undefined || prot === null) return "À vérifier";
-    return Number(prot) >= 25 ? `Assez (${prot}g) ✅` : `Pas assez (${prot}g) ⚠️`;
-}
+// Règle 05 : les calories ne sont pas l'indicateur principal, aucun « trop » ni « pas assez ».
+// On met en avant les familles d'aliments ; les chiffres restent de simples estimations de l'IA.
+const FAMILLES_SCAN = [
+    ["legumes", "Légumes"], ["fruits", "Fruits"], ["feculents", "Féculents"],
+    ["proteines", "Protéines"], ["laitiers", "Produits laitiers"],
+];
 
 function getOrCreateModal() {
     let overlay = document.getElementById("mascot-modal-overlay");
@@ -365,36 +357,117 @@ function showModalLoading(goal) {
     overlay.classList.add("active");
 }
 
+// Analyse en cours d'affichage (pour la corriger)
+let scanActuel = null;
+
 function showModalResult(data, goal, photoUrl) {
-    const overlay = getOrCreateModal();
+    getOrCreateModal();
+    const groupes = data.food_groups || {};
+    const presentes = FAMILLES_SCAN.filter(([id]) => groupes[id]);
+    const chiffres = [
+        data.estimated_calories != null ? `≈ ${echapper(data.estimated_calories)} kcal` : null,
+        data.estimated_proteins != null ? `${echapper(data.estimated_proteins)} g de protéines` : null,
+    ].filter(Boolean).join(" · ");
     const foodsTags = (data.foods_detected || [])
-        .map(f => `<span class="food-tag">${echapper(f)}</span>`)
+        .map((f, i) => `<span class="food-tag">${echapper(f)}
+            <button type="button" class="food-tag-retirer" data-retirer="${i}" aria-label="Retirer ${echapper(f)}" title="Retirer cet aliment">&times;</button></span>`)
         .join("");
 
     document.getElementById("modal-content-area").innerHTML = `
         <span class="mascot-badge">OBJECTIF : ${echapper(goal.toUpperCase())}</span>
-        <!-- Photo du plateau à côté du nom du plat et des notes -->
         <div class="scan-summary">
             ${photoUrl ? `<img class="scan-photo" src="${photoUrl}" alt="Photo de ton plateau">` : ""}
             <div class="scan-summary-info">
                 <h3 class="meal-title-display">${echapper(data.meal_title || "Plateau CROUS")}</h3>
                 <div class="result-kpi-item">
-                    <span class="kpi-title">🔥 Calories (${echapper(data.estimated_calories || "?")} kcal)</span>
-                    <strong>${getCaloriesVerdict(Number(data.estimated_calories), goal)}</strong>
+                    <span class="kpi-title">🥗 Familles d'aliments : ${presentes.length} / 5</span>
+                    <strong>${presentes.length ? presentes.map(([, nom]) => nom).join(", ") : "Aucune reconnue"}</strong>
                 </div>
-                <div class="result-kpi-item">
-                    <span class="kpi-title">💪 Protéines</span>
-                    <strong>${getProteinsVerdict(data.estimated_proteins)}</strong>
-                </div>
+                ${chiffres ? `<div class="result-kpi-item"><span class="kpi-title">Estimation de l'IA (repère, pas une mesure)</span>
+                    <strong>${chiffres}</strong></div>` : ""}
             </div>
         </div>
         <div class="mascot-speech-bubble">
             <p>"${echapper(data.mascot_message || "Bon appétit !")}"</p>
         </div>
         <div class="foods-tags-container">${foodsTags}</div>
+
+        <div class="correction-ia">
+            <p class="correction-titre"><i class="fa-solid fa-pen"></i> L'IA s'est trompée ?</p>
+            <p class="correction-aide">Retire un aliment avec la croix, ou écris ta correction. C'est ta version qui compte.</p>
+            <textarea id="correction-texte" rows="2" maxlength="600"
+                placeholder="Ex. : ce n'est pas du poulet mais du tofu, et j'ai pris une double portion de riz"></textarea>
+            <button type="button" class="correction-bouton" id="correction-envoyer" disabled>
+                <i class="fa-solid fa-rotate"></i> Corriger l'analyse
+            </button>
+            <p class="correction-erreur" id="correction-erreur" role="alert"></p>
+        </div>
+
         <p class="scan-enregistrement" id="scan-enregistrement" role="status"></p>
+        <p class="scan-avertissement">Outil pédagogique : il ne remplace pas l'avis d'un médecin ou d'un·e diététicien·ne.
+            <a href="aide.html">Besoin d'en parler ?</a></p>
         <button class="modal-confirm-btn" onclick="closeMascotModal()">Fermer</button>
     `;
+    brancherCorrection();
+}
+
+function brancherCorrection() {
+    if (!scanActuel) return;
+    const zone = document.getElementById("modal-content-area");
+    const texte = document.getElementById("correction-texte");
+    const bouton = document.getElementById("correction-envoyer");
+    const maj = () => { bouton.disabled = !scanActuel.retires.length && texte.value.trim().length < 2; };
+    texte.addEventListener("input", maj);
+    zone.querySelectorAll("[data-retirer]").forEach(b => b.addEventListener("click", () => {
+        const aliment = scanActuel.data.foods_detected[Number(b.dataset.retirer)];
+        scanActuel.retires.push(aliment);
+        b.closest(".food-tag").remove();
+        maj();
+    }));
+    bouton.addEventListener("click", () => corrigerAnalyse(texte.value.trim()));
+}
+
+async function corrigerAnalyse(correction) {
+    const bouton = document.getElementById("correction-envoyer");
+    const erreur = document.getElementById("correction-erreur");
+    bouton.disabled = true;
+    bouton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Correction en cours…';
+    erreur.textContent = "";
+    try {
+        const jeton = window.Session?.configuree ? await Session.jeton().catch(() => null) : null;
+        const response = await fetch(API_URL + "/corriger", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}) },
+            body: JSON.stringify({
+                meal_title: scanActuel.data.meal_title || "",
+                foods_detected: scanActuel.data.foods_detected || [],
+                retires: scanActuel.retires,
+                correction,
+            }),
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || `Erreur serveur (${response.status})`);
+        }
+        const corrige = await response.json();
+        // Le repas déjà enregistré est remplacé par la version corrigée
+        const premier = await scanActuel.enregistrement;
+        Object.assign(scanActuel, { data: corrige, retires: [] });
+        showModalResult(corrige, getCurrentGoal(), scanActuel.photoUrl);
+        const zone = document.getElementById("scan-enregistrement");
+        if (premier?.etat === "enregistre" && premier.id != null && window.Repas) {
+            const r = await Repas.corriger(premier.id, corrige);
+            zone.innerHTML = r.etat === "corrige"
+                ? `✅ Correction enregistrée : ton journal garde ta version. <a href="index.html">Voir mon bilan</a>`
+                : echapper("La correction n'a pas pu être enregistrée : " + r.message);
+        } else {
+            zone.textContent = "Analyse corrigée.";
+        }
+    } catch (e) {
+        bouton.disabled = false;
+        bouton.innerHTML = '<i class="fa-solid fa-rotate"></i> Corriger l\'analyse';
+        erreur.textContent = e.message;
+    }
 }
 
 function showModalError(errorMessage) {
@@ -419,4 +492,5 @@ async function enregistrerRepas(data) {
         non_connecte: `Ce repas n'est pas gardé : <a href="profil.html">connecte-toi</a> pour suivre tes repas.`,
         consentement: `Pour garder tes repas, accepte la nouvelle version du consentement dans <a href="profil.html">Mon profil</a>.`,
     }[r.etat] || echapper("Le repas n'a pas pu être enregistré : " + (r.message || "erreur inconnue"));
+    return r;
 }

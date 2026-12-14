@@ -35,11 +35,9 @@ window.Repas = (() => {
         return { etat: "ok", utilisateur, aJour };
     }
 
-    async function enregistrer(analyse) {
-        const c = await compte();
-        if (c.etat !== "ok") return c;
+    function ligne(analyse) {
         const groupes = Object.fromEntries(FAMILLES.map(f => [f.id, Boolean(analyse.food_groups?.[f.id])]));
-        const { error } = await Session.sb.from("repas").insert({
+        return {
             titre: texte(analyse.meal_title, 120) || "Repas",
             aliments: (analyse.foods_detected || []).map(a => texte(a, 60)).filter(Boolean).slice(0, 20),
             groupes,
@@ -49,10 +47,24 @@ window.Repas = (() => {
             lipides: entier(analyse.estimated_fats),
             verdict: texte(analyse.quick_verdict, 120) || null,
             message: texte(analyse.mascot_message, 600) || null,
-        });
+        };
+    }
+
+    async function enregistrer(analyse) {
+        const c = await compte();
+        if (c.etat !== "ok") return c;
+        const { data, error } = await Session.sb.from("repas").insert(ligne(analyse)).select("id").single();
         if (error) return { etat: "erreur", message: error.message };
         window.dispatchEvent(new CustomEvent("repas-ajoute"));
-        return { etat: "enregistre" };
+        return { etat: "enregistre", id: data?.id };
+    }
+
+    // L'étudiant·e a corrigé l'IA : sa version remplace l'analyse (règle 04 : elle fait foi)
+    async function corriger(id, analyse) {
+        const { error } = await Session.sb.from("repas").update(ligne(analyse)).eq("id", id);
+        if (error) return { etat: "erreur", message: error.message };
+        window.dispatchEvent(new CustomEvent("repas-ajoute"));
+        return { etat: "corrige" };
     }
 
     // Début de la période : minuit, il y a (jours - 1) jours (1 = aujourd'hui seulement)
@@ -92,5 +104,5 @@ window.Repas = (() => {
         };
     }
 
-    return { FAMILLES, enregistrer, aujourdhui, periode, debutPeriode, supprimer, bilan };
+    return { FAMILLES, enregistrer, corriger, aujourdhui, periode, debutPeriode, supprimer, bilan };
 })();

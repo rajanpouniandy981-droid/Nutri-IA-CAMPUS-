@@ -3288,3 +3288,42 @@ a {
 .meal-supprimer:hover { color: var(--coral); border-color: var(--coral); }
 .meal-supprimer.confirmer { background: var(--coral); border-color: var(--coral); color: #fff; }
 .meal-supprimer:disabled { opacity: .6; cursor: wait; }
+
+/* Pied de page légal (toutes les pages) : outil pédagogique, aide, confidentialité, conditions */
+.pied-legal {
+    max-width: 1240px;
+    margin: 10px auto 24px;
+    padding: 0 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.pied-legal a { color: var(--deep-green); font-weight: 600; }
+
+/* Résultat du scan : corriger l'IA (règle 04) */
+.food-tag-retirer {
+    border: none; background: transparent; color: #0c382e; cursor: pointer;
+    font-size: 15px; line-height: 1; padding: 0 0 0 6px; opacity: .6;
+}
+.food-tag-retirer:hover { opacity: 1; color: var(--coral); }
+.correction-ia {
+    margin-top: 14px; padding: 12px 14px; border-radius: 14px;
+    background: var(--background); border: 1px dashed var(--border); text-align: left;
+}
+.correction-titre { font-weight: 700; color: var(--deep-green); font-size: 13px; margin: 0 0 4px; }
+.correction-aide { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
+.correction-ia textarea {
+    width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; font: inherit; font-size: 13px; resize: vertical; background: var(--white);
+}
+.correction-bouton {
+    margin-top: 8px; border: 1px solid var(--jade-dark); background: var(--white); color: var(--deep-green);
+    border-radius: 10px; padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.correction-bouton:disabled { opacity: .5; cursor: not-allowed; }
+.correction-erreur { color: var(--coral); font-size: 12px; margin: 6px 0 0; }
+.scan-avertissement { color: var(--muted); font-size: 11px; margin: 8px 0 0; }
+.scan-avertissement a { color: var(--deep-green); font-weight: 600; }
+.scan-info-ia { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 10px; text-align: center; }
+.scan-summary-info { flex: 1; min-width: 0; }

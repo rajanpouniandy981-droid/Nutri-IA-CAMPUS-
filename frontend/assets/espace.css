@@ -742,3 +742,16 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
     .entete-espace .marque i { font-size: 20px; }
     .nav-espace a { padding: 9px 7px; }
 }
+
+/* Pied de page légal (toutes les pages) : outil pédagogique, aide, confidentialité, conditions */
+.pied-legal {
+    max-width: 1240px;
+    margin: 10px auto 24px;
+    padding: 0 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.pied-legal a { color: var(--deep-green); font-weight: 600; }
+.texte-legal a { color: var(--jade-dark); font-weight: 600; text-decoration: underline; }

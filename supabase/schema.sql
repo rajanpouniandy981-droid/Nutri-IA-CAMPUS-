@@ -105,8 +105,15 @@ alter table public.profils add column if not exists budget_courses numeric(6, 2)
 alter table public.profils add column if not exists boussole jsonb
     check (octet_length(boussole::text) <= 2000);
 -- Objectif choisi sur l'accueil (avant : seulement sur l'appareil, donc partagé entre comptes)
-alter table public.profils add column if not exists objectif text
-    check (objectif in ('Équilibre & forme', 'Prise de masse', 'Sèche', 'Perte de poids'));
+alter table public.profils add column if not exists objectif text;
+-- Règle 05 : pas d'objectif de poids ni de régime. Les anciens objectifs sont remplacés.
+alter table public.profils drop constraint if exists profils_objectif_check;
+update public.profils set objectif = case objectif
+        when 'Prise de masse' then 'Sport & récupération'
+        else 'Équilibre & forme' end
+    where objectif in ('Prise de masse', 'Sèche', 'Perte de poids');
+alter table public.profils add constraint profils_objectif_check
+    check (objectif in ('Équilibre & forme', 'Énergie pour les cours', 'Sport & récupération', 'Découvrir et varier'));
 -- Photo de profil : petite image (256 × 256, JPEG) réduite dans le navigateur avant l'envoi,
 -- gardée dans la ligne du profil (protégée par RLS, exportée et supprimée avec le compte)
 alter table public.profils add column if not exists photo text

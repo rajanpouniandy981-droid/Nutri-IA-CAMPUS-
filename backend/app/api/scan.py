@@ -2,7 +2,7 @@ from fastapi import APIRouter, UploadFile, File, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 from backend.app.models.schemas import ScanResponse
 from backend.app.services import limite_scans, supabase_admin
-from backend.app.services.claude_service import analyze_tray_with_mascot, analyser_description
+from backend.app.services.claude_service import analyze_tray_with_mascot, analyser_description, corriger_analyse
 
 router = APIRouter()
 TAILLE_MAX_OCTETS = 15 * 1024 * 1024  # 15 Mo : largement assez pour une photo de téléphone
@@ -61,6 +61,23 @@ async def scan_texte(request: Request, repas: RepasDecrit,
         raise HTTPException(status_code=400, detail="Décris ton repas en quelques mots.")
     return await _analyser_avec_limite(request, authorization,
                                        lambda: analyser_description(repas.description))
+
+
+class Correction(BaseModel):
+    meal_title: str = Field(default="", max_length=120)
+    foods_detected: list[str] = Field(default_factory=list, max_length=20)
+    retires: list[str] = Field(default_factory=list, max_length=20)
+    correction: str = Field(default="", max_length=600)
+
+
+@router.post("/scan/corriger", response_model=ScanResponse)
+async def scan_corriger(request: Request, c: Correction,
+                        authorization: str | None = Header(default=None)):
+    """L'étudiant·e corrige l'analyse de l'IA (règle 04 : sa version fait foi)."""
+    if not c.retires and len(c.correction.strip()) < 2:
+        raise HTTPException(status_code=400, detail="Retire un aliment ou écris ta correction.")
+    return await _analyser_avec_limite(request, authorization,
+                                       lambda: corriger_analyse(c.meal_title, c.foods_detected, c.retires, c.correction))
 
 
 async def _analyser_avec_limite(request: Request, authorization: str | None, analyse) -> ScanResponse:
