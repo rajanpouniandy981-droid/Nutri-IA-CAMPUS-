@@ -41,11 +41,14 @@ window.Session = (() => {
                     <label>Mot de passe
                         <input type="password" name="mdp" required minlength="8" autocomplete="current-password">
                     </label>
+                    <p class="discret petit" id="accord-cgu" hidden>En créant un compte, tu acceptes les
+                        <a href="cgu.html" target="_blank">conditions d'utilisation</a>.</p>
                     <p class="erreur" id="erreur-session" role="alert"></p>
                     <button class="bouton-principal" type="submit">Se connecter</button>
                 </form>
                 <p class="discret petit">
-                    <a href="confidentialite.html">Comment tes données sont protégées</a>
+                    <a href="confidentialite.html">Comment tes données sont protégées</a> ·
+                    <a href="cgu.html">Conditions d'utilisation</a>
                 </p>
             </div>`;
 
@@ -57,6 +60,7 @@ window.Session = (() => {
             ecran().querySelectorAll(".onglet").forEach(b => b.classList.toggle("actif", b === btn));
             form.querySelector("button").textContent = mode === "connexion" ? "Se connecter" : "Créer mon compte";
             form.mdp.autocomplete = mode === "connexion" ? "current-password" : "new-password";
+            document.getElementById("accord-cgu").hidden = mode === "connexion";
             erreur.textContent = "";
         }));
 
