@@ -3,7 +3,7 @@
 -- Remplit SEULEMENT le profil : aucun suivi (pas d'eau, pas d'activité, pas de repas).
 -- À lancer dans Supabase > SQL Editor (bouton "Run").
 -- Le compte doit déjà exister et avoir accepté le consentement (une connexion sur le site suffit).
--- Seule chose à changer : l'adresse email ligne 16, DANS SUPABASE SEULEMENT.
+-- Seule chose à changer : l'adresse email ligne 15, DANS SUPABASE SEULEMENT.
 -- ⚠️ Ce fichier est public sur GitHub : n'y écris jamais la vraie adresse ni le mot de passe.
 -- Le compte se crée sur le site (email + mot de passe), puis DEMO_EMAIL sur Render active
 -- le QR code de connexion directe (frontend/demo.html).
