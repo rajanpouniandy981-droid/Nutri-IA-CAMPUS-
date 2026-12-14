@@ -26,6 +26,7 @@
         formInfos.date_naissance.value = profil.date_naissance || "";
         formInfos.date_naissance.max = new Date().toLocaleDateString("sv-SE"); // AAAA-MM-JJ en heure locale
         formInfos.sexe.value = profil.sexe || "non_precise";
+        formInfos.phrase_liana.value = profil.phrase_liana || "";
     }
 
     formInfos.addEventListener("submit", async e => {
@@ -36,6 +37,7 @@
                 prenom: formInfos.prenom.value.trim() || null,
                 date_naissance: formInfos.date_naissance.value || null,
                 sexe: formInfos.sexe.value,
+                phrase_liana: formInfos.phrase_liana.value.trim().slice(0, 600) || null,
             });
             $("succes-infos").textContent = "C'est enregistré !";
         } catch (err) {
@@ -343,6 +345,8 @@
             });
             if (!reponse.ok) throw new Error((await reponse.json().catch(() => ({}))).detail || `Erreur ${reponse.status}`);
             await sb.auth.signOut();
+            // Rien de ce compte ne doit rester sur l'appareil
+            ["nutri_ia_user_goal", "nutria_compass_v2", "nutria_compass_prev", "nutri_ia_eau"].forEach(c => localStorage.removeItem(c));
             alert("Ton compte et toutes tes données ont été supprimés. À bientôt !");
             location.href = "index.html";
         } catch (err) {

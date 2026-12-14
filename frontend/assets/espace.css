@@ -709,3 +709,6 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
     .valeur-reserve { grid-template-columns: 1fr; }
     .valeur-detail { grid-template-columns: 1fr 1fr 1fr; }
 }
+
+.phrase-liana-profil { margin: 6px 0 0; font-style: italic; color: var(--deep-green); max-width: 60ch; line-height: 1.5; }
+.phrase-liana-profil[hidden] { display: none; }

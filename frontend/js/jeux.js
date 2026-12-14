@@ -23,32 +23,78 @@ const DEFAULT_SCORES = {
 let currentDifficulty = "decouverte";
 let compassChart = null;
 
+// ---------- Sauvegarde de la boussole ----------
+// Connecté·e : dans le compte (profils.boussole, protégé par RLS), donc la même sur tous les appareils.
+// Sans compte : dans ce navigateur seulement (localStorage).
+// "precedent" = l'état au début de la dernière partie, pour comparer à soi-même (jamais aux autres).
+const CLE_SCORES = "nutria_compass_v2";
+const CLE_PRECEDENT = "nutria_compass_prev";
+let boussole = { scores: { ...DEFAULT_SCORES }, precedent: { ...DEFAULT_SCORES } };
+let compte = null; // { id, phrase } quand la boussole est gardée dans le compte
+
+function nettoyerScores(brut) {
+    const propre = { ...DEFAULT_SCORES };
+    if (brut && typeof brut === "object") {
+        COMPASS_AXES.forEach(({ key }) => {
+            const v = Number(brut[key]);
+            if (Number.isFinite(v)) propre[key] = Math.min(100, Math.max(0, Math.round(v)));
+        });
+    }
+    return propre;
+}
+
+function lireLocal(cle) {
+    try { return JSON.parse(localStorage.getItem(cle)); } catch (_) { return null; }
+}
+
+async function chargerBoussole() {
+    const local = { scores: lireLocal(CLE_SCORES), precedent: lireLocal(CLE_PRECEDENT) };
+    boussole = { scores: nettoyerScores(local.scores), precedent: nettoyerScores(local.precedent) };
+    if (!window.Session?.configuree) return;
+    const utilisateur = await Session.utilisateurConnecte();
+    if (!utilisateur) return;
+    const { data: profil, error } = await Session.sb.from("profils")
+        .select("boussole,phrase_liana").eq("user_id", utilisateur.id).maybeSingle();
+    if (error || !profil) return; // pas encore de profil (consentement) ou schéma pas à jour : on reste en local
+    compte = { id: utilisateur.id, phrase: profil.phrase_liana || "" };
+    if (profil.boussole?.scores) {
+        boussole = { scores: nettoyerScores(profil.boussole.scores), precedent: nettoyerScores(profil.boussole.precedent) };
+    } else if (local.scores) {
+        await sauverBoussole(); // première connexion : on garde ce qui avait été joué sans compte
+    }
+    // La boussole est maintenant dans le compte : on n'en laisse pas de copie sur l'appareil
+    localStorage.removeItem(CLE_SCORES);
+    localStorage.removeItem(CLE_PRECEDENT);
+}
+
+async function sauverBoussole() {
+    if (compte) {
+        const { error } = await Session.sb.from("profils")
+            .update({ boussole: { ...boussole, maj_le: new Date().toISOString() } }).eq("user_id", compte.id);
+        if (!error) return;
+    }
+    localStorage.setItem(CLE_SCORES, JSON.stringify(boussole.scores));
+    localStorage.setItem(CLE_PRECEDENT, JSON.stringify(boussole.precedent));
+}
+
 function loadCompassScores() {
-    try {
-        const saved = JSON.parse(localStorage.getItem("nutria_compass_v2"));
-        if (saved && typeof saved === "object") {
-            return { ...DEFAULT_SCORES, ...saved };
-        }
-    } catch (_) {}
-    return { ...DEFAULT_SCORES };
+    return { ...boussole.scores };
 }
 
 function loadPreviousScores() {
-    try {
-        const saved = JSON.parse(localStorage.getItem("nutria_compass_prev"));
-        if (saved && typeof saved === "object") {
-            return { ...DEFAULT_SCORES, ...saved };
-        }
-    } catch (_) {}
-    return { ...DEFAULT_SCORES };
+    return { ...boussole.precedent };
+}
+
+// Au début d'une partie : on garde une photo de la boussole pour voir le chemin parcouru
+function debutPartie() {
+    boussole.precedent = { ...boussole.scores };
+    sauverBoussole();
 }
 
 function updateCompassAxis(axisKey, targetScore) {
-    const current = loadCompassScores();
-    localStorage.setItem("nutria_compass_prev", JSON.stringify(current));
     // Moyenne pondérée douce pour refléter une progression concrète sans punition
-    current[axisKey] = Math.round(current[axisKey] * 0.4 + targetScore * 0.6);
-    localStorage.setItem("nutria_compass_v2", JSON.stringify(current));
+    boussole.scores[axisKey] = Math.round(boussole.scores[axisKey] * 0.4 + targetScore * 0.6);
+    sauverBoussole();
 }
 
 function renderTortieFeedback(containerEl, htmlMessage) {
@@ -646,6 +692,16 @@ function showCompassView() {
     const scores = loadCompassScores();
     const prevScores = loadPreviousScores();
 
+    const phrase = document.getElementById("phraseLiana");
+    phrase.hidden = !compte?.phrase;
+    if (compte?.phrase) {
+        phrase.innerHTML = `<strong>Ma phrase LIANA</strong><p></p>`;
+        phrase.querySelector("p").textContent = compte.phrase;
+    }
+    document.getElementById("compassSauvegarde").innerHTML = compte
+        ? "Ta boussole est gardée dans ton compte : tu la retrouves sur tous tes appareils."
+        : `Sans compte, ta boussole reste sur cet appareil. <a href="profil.html">Connecte-toi</a> pour la garder et ajouter ta phrase LIANA.`;
+
     const summaryDiv = document.getElementById("levelsSummary");
     summaryDiv.innerHTML = COMPASS_AXES.map((ax) => `
         <div class="axis-item">
@@ -721,6 +777,8 @@ function showCompassView() {
 // INITIALISATION DES ÉVÉNEMENTS
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
+    chargerBoussole().catch(() => {});
+
     // Sélecteur de difficulté
     document.querySelectorAll(".diff-pill").forEach((pill) => {
         pill.addEventListener("click", () => {
@@ -734,6 +792,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".activity-tile").forEach((tile) => {
         tile.addEventListener("click", () => {
             const act = tile.dataset.activity;
+            debutPartie();
             if (act === "tray") {
                 showView("trayView");
                 initTrayGame();
@@ -804,8 +863,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Réinitialiser la boussole
     document.getElementById("resetCompassBtn").addEventListener("click", () => {
-        localStorage.setItem("nutria_compass_v2", JSON.stringify(DEFAULT_SCORES));
-        localStorage.setItem("nutria_compass_prev", JSON.stringify(DEFAULT_SCORES));
+        boussole = { scores: { ...DEFAULT_SCORES }, precedent: { ...DEFAULT_SCORES } };
+        sauverBoussole();
         showCompassView();
     });
 });

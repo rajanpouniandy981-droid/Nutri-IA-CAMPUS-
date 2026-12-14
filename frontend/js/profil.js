@@ -32,6 +32,10 @@
         const depuis = new Date(utilisateur.created_at || profil.consentement_at);
         details.push(`Sur Nutri'IA depuis ${depuis.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}`);
         $("details-profil").textContent = details.join(" · ");
+        if (profil.phrase_liana) {
+            $("phrase-liana").textContent = "« " + profil.phrase_liana + " »";
+            $("phrase-liana").hidden = false;
+        }
         $("a-completer").hidden = Boolean(prenom && profil.rythme_vie);
     }
 
@@ -115,7 +119,8 @@
     function conseilJournee(j) {
         if (j.pct < 60) return "Ce jour-là, l'eau a manqué. Une gourde posée sur la table, bien en vue, aide souvent à y penser.";
         if (j.pct < 100) return "Il manquait un peu d'eau pour atteindre l'objectif : un grand verre en fin d'après-midi aurait suffi.";
-        return "Une journée plus calme côté activité. Même 20 minutes de marche entre deux cours, ça compte.";
+        if (!j.activites.length) return "Une journée plus calme côté activité. Même 20 minutes de marche entre deux cours, ça compte.";
+        return "Une journée bien remplie elle aussi : l'eau et l'activité étaient au rendez-vous.";
     }
 
     function afficherJourneesCles(jours) {

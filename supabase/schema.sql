@@ -93,6 +93,17 @@ create index if not exists courses_user_statut on public.courses (user_id, statu
 alter table public.profils add column if not exists budget_courses numeric(6, 2)
     check (budget_courses between 5 and 500);
 
+-- Boussole LIANA (page Jeux) : scores des 6 axes et l'état au début de la dernière partie,
+-- gardés dans le compte pour être les mêmes sur tous les appareils
+alter table public.profils add column if not exists boussole jsonb
+    check (octet_length(boussole::text) <= 2000);
+-- Objectif choisi sur l'accueil (avant : seulement sur l'appareil, donc partagé entre comptes)
+alter table public.profils add column if not exists objectif text
+    check (objectif in ('Équilibre & forme', 'Prise de masse', 'Sèche', 'Perte de poids'));
+-- Phrase de singularité donnée par la plateforme LIANA (facultative, écrite par l'étudiant)
+alter table public.profils add column if not exists phrase_liana text
+    check (char_length(phrase_liana) <= 600);
+
 -- ---------- REPAS SCANNÉS ----------
 -- Résultat de l'analyse d'un plateau (jamais la photo). Les valeurs sont des
 -- estimations de l'IA : elles servent au bilan de la journée, pas à compter.

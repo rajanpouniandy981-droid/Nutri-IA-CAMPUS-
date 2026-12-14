@@ -854,3 +854,17 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Phrase LIANA et sauvegarde de la boussole */
+.phrase-liana {
+    margin: 14px 0 6px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: #F1F6F1;
+    border-left: 4px solid #539e79;
+}
+.phrase-liana[hidden] { display: none; }
+.phrase-liana strong { display: block; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase; color: #539e79; margin-bottom: 4px; }
+.phrase-liana p { margin: 0; color: #143d29; font-style: italic; line-height: 1.5; white-space: pre-line; }
+.compass-sauvegarde { margin: 6px 0 14px; font-size: 13px; color: #6b7a70; }
+.compass-sauvegarde a { color: #143d29; font-weight: 700; }

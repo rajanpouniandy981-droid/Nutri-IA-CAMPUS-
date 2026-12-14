@@ -19,10 +19,37 @@ function getCurrentGoal() {
     return localStorage.getItem(GOAL_STORAGE_KEY) || "Équilibre & forme";
 }
 
-function saveUserGoal(goal) {
-    localStorage.setItem(GOAL_STORAGE_KEY, goal);
+function afficherObjectif(goal) {
     const badgeText = document.getElementById("goal-badge-text");
     if (badgeText) badgeText.textContent = `Objectif : ${goal}`;
+}
+
+// Connecté·e : l'objectif est gardé dans le compte (profils.objectif), pour que chaque compte
+// ait le sien, même sur un appareil partagé. Sinon : sur cet appareil (localStorage).
+async function compteObjectif() {
+    if (!window.Session?.configuree) return null;
+    return Session.utilisateurConnecte();
+}
+
+function saveUserGoal(goal) {
+    localStorage.setItem(GOAL_STORAGE_KEY, goal);
+    afficherObjectif(goal);
+    compteObjectif().then(u => u && Session.sb.from("profils").update({ objectif: goal }).eq("user_id", u.id))
+        .catch(() => {});
+}
+
+async function chargerObjectif() {
+    afficherObjectif(getCurrentGoal());
+    const u = await compteObjectif().catch(() => null);
+    if (!u) return;
+    const { data, error } = await Session.sb.from("profils").select("objectif").eq("user_id", u.id).maybeSingle();
+    if (error || !data) return;
+    if (data.objectif && OBJECTIFS.includes(data.objectif)) {
+        localStorage.setItem(GOAL_STORAGE_KEY, data.objectif);
+        afficherObjectif(data.objectif);
+    } else {
+        saveUserGoal(getCurrentGoal()); // premier passage : on garde le choix fait sur l'appareil
+    }
 }
 
 // ==========================================
@@ -65,7 +92,7 @@ async function analyzeMealFile(file, onSuccessCallback) {
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", () => {
-    saveUserGoal(getCurrentGoal());
+    chargerObjectif().catch(() => {});
 
     // 1. Gestion de la modale d'objectifs (index.html)
     const progressBtn = document.getElementById("btn-progress");
