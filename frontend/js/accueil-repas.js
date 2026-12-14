@@ -174,6 +174,10 @@ document.addEventListener("DOMContentLoaded", () => {
             info.textContent = resultat.repas.length
                 ? "Valeurs estimées par l'IA à partir de tes photos : ce sont des repères, pas des mesures."
                 : "";
+            if (!resultat.aJour) {
+                info.insertAdjacentHTML("beforeend", ` Le texte du consentement a changé (Boussole LIANA) :
+                    <a href="profil.html">relis-le dans Mon profil</a>.`);
+            }
             afficherHabitudes().catch(() => { $("bilan-habitudes").hidden = true; });
             return;
         }

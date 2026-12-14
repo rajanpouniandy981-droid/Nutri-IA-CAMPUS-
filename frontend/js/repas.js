@@ -17,7 +17,11 @@ window.Repas = (() => {
     const entier = v => (Number.isFinite(Number(v)) && v !== null && v !== "") ? Math.max(0, Math.round(Number(v))) : null;
     const texte = (v, max) => String(v ?? "").trim().slice(0, max);
 
-    // Connecté·e avec le consentement à jour ? Renvoie l'utilisateur, ou un état expliquant pourquoi non.
+    // Version du consentement qui a ajouté les repas scannés : un accord à partir de celle-ci les couvre.
+    // (Une nouvelle version pour autre chose, comme la boussole, ne doit pas cacher les repas.)
+    const VERSION_REPAS = "2026-12-13";
+
+    // Connecté·e avec un consentement qui couvre les repas ? Renvoie l'utilisateur, ou un état expliquant pourquoi non.
     async function compte() {
         if (!window.Session?.configuree) return { etat: "non_connecte" };
         const utilisateur = await Session.utilisateurConnecte();
@@ -25,8 +29,10 @@ window.Repas = (() => {
         const { data: profil, error } = await Session.sb.from("profils")
             .select("consentement_version").eq("user_id", utilisateur.id).maybeSingle();
         if (error) return { etat: "erreur", message: error.message };
-        if (profil?.consentement_version !== NUTRI_CONFIG.VERSION_CONSENTEMENT) return { etat: "consentement" };
-        return { etat: "ok", utilisateur };
+        if (!profil || !(profil.consentement_version >= VERSION_REPAS)) return { etat: "consentement" };
+        // Accord valable pour les repas, mais une version plus récente attend : on le signale sans rien bloquer
+        const aJour = profil.consentement_version === NUTRI_CONFIG.VERSION_CONSENTEMENT;
+        return { etat: "ok", utilisateur, aJour };
     }
 
     async function enregistrer(analyse) {
@@ -64,7 +70,7 @@ window.Repas = (() => {
         const { data, error } = await Session.sb.from("repas").select("*")
             .gte("mange_le", debutPeriode(jours).toISOString()).order("mange_le", { ascending: true });
         if (error) return { etat: "erreur", message: error.message };
-        return { etat: "ok", repas: data };
+        return { etat: "ok", repas: data, aJour: c.aJour };
     }
     const aujourdhui = () => periode(1);
 
