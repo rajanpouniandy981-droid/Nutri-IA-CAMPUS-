@@ -21,7 +21,7 @@ def lien_demo():
     if not email:
         raise HTTPException(status_code=404, detail="Le compte de présentation n'est pas activé.")
     try:
-        lien = supabase_admin.lien_connexion(email, f"{SITE}/profil.html")
+        lien = supabase_admin.lien_connexion(email, f"{SITE}/index.html")
     except Exception as e:
         print(f"Lien de démo impossible : {e!r}")
         raise HTTPException(status_code=502, detail="La connexion au compte de présentation n'a pas pu se faire. Réessaie.")
