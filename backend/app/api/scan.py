@@ -1,7 +1,8 @@
 from fastapi import APIRouter, UploadFile, File, Header, HTTPException, Request
+from pydantic import BaseModel, Field
 from backend.app.models.schemas import ScanResponse
 from backend.app.services import limite_scans, supabase_admin
-from backend.app.services.claude_service import analyze_tray_with_mascot
+from backend.app.services.claude_service import analyze_tray_with_mascot, analyser_description
 
 router = APIRouter()
 TAILLE_MAX_OCTETS = 15 * 1024 * 1024  # 15 Mo : largement assez pour une photo de téléphone
@@ -43,7 +44,28 @@ async def scan_meal(request: Request, image: UploadFile = File(...),
     if len(image_bytes) > TAILLE_MAX_OCTETS:
         raise HTTPException(status_code=413, detail="La photo est trop lourde (15 Mo maximum).")
 
-    # 3. Limite : 1 analyse réussie toutes les 20 minutes (par compte, ou par adresse IP sans compte)
+    return await _analyser_avec_limite(request, authorization,
+                                       lambda: analyze_tray_with_mascot(image_bytes=image_bytes,
+                                                                        mime_type=image.content_type or "image/jpeg"))
+
+
+class RepasDecrit(BaseModel):
+    description: str = Field(min_length=3, max_length=600)
+
+
+@router.post("/scan/texte", response_model=ScanResponse)
+async def scan_texte(request: Request, repas: RepasDecrit,
+                     authorization: str | None = Header(default=None)):
+    """Repas décrit par écrit, quand l'appareil photo n'est pas autorisé."""
+    if len(repas.description.strip()) < 3:
+        raise HTTPException(status_code=400, detail="Décris ton repas en quelques mots.")
+    return await _analyser_avec_limite(request, authorization,
+                                       lambda: analyser_description(repas.description))
+
+
+async def _analyser_avec_limite(request: Request, authorization: str | None, analyse) -> ScanResponse:
+    # Limite : 1 analyse réussie toutes les 20 minutes (par compte, ou par adresse IP sans compte),
+    # photo ou texte confondus
     cle = _cle_limite(request, authorization)
     attente = limite_scans.reserver(cle)
     if attente:
@@ -55,17 +77,11 @@ async def scan_meal(request: Request, image: UploadFile = File(...),
             headers={"Retry-After": str(attente)},
         )
 
-    # 4. Appel de notre expert Claude
     reussi = False
     try:
-        result = await analyze_tray_with_mascot(
-            image_bytes=image_bytes, 
-            mime_type=image.content_type or "image/jpeg"
-        )
-        reponse = ScanResponse(**result)
+        reponse = ScanResponse(**(await analyse()))
         reussi = True
         return reponse
-
     except ValueError as e:
         # Format d'image, clé API, réponse illisible... : message clair pour l'étudiant
         raise HTTPException(status_code=502, detail=f"L'analyse n'a pas pu se faire : {e}")

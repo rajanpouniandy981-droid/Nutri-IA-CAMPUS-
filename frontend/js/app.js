@@ -56,20 +56,26 @@ async function chargerObjectif() {
 // ENVOI VERS L'API IA
 // ==========================================
 
-async function analyzeMealFile(file, onSuccessCallback) {
+// Envoie une photo (file) ou un repas décrit par écrit (description). Renvoie true si l'analyse a réussi.
+async function analyzeMealFile(file, onSuccessCallback, description = null) {
     showModalLoading(getCurrentGoal());
 
     try {
-        const formData = new FormData();
-        formData.append("image", file);
-
         // Connecté·e : on envoie le jeton pour que la limite (1 scan / 20 min) suive le compte
         const jeton = window.Session?.configuree ? await Session.jeton().catch(() => null) : null;
-        const response = await fetch(API_URL, {
-            method: "POST",
-            headers: jeton ? { Authorization: `Bearer ${jeton}` } : {},
-            body: formData
-        });
+        const headers = jeton ? { Authorization: `Bearer ${jeton}` } : {};
+        let response;
+        if (file) {
+            const formData = new FormData();
+            formData.append("image", file);
+            response = await fetch(API_URL, { method: "POST", headers, body: formData });
+        } else {
+            response = await fetch(API_URL + "/texte", {
+                method: "POST",
+                headers: { ...headers, "Content-Type": "application/json" },
+                body: JSON.stringify({ description })
+            });
+        }
 
         if (!response.ok) {
             // On affiche le message précis du backend (ex : clé API manquante)
@@ -79,14 +85,16 @@ async function analyzeMealFile(file, onSuccessCallback) {
 
         const data = await response.json();
         // Photo affichée à côté du résultat (aperçu local, rien n'est stocké)
-        showModalResult(data, getCurrentGoal(), URL.createObjectURL(file));
+        showModalResult(data, getCurrentGoal(), file ? URL.createObjectURL(file) : null);
         enregistrerRepas(data);
 
         if (typeof onSuccessCallback === "function") {
             onSuccessCallback(data);
         }
+        return true;
     } catch (error) {
         showModalError(error.message);
+        return false;
     }
 }
 
@@ -129,6 +137,52 @@ document.addEventListener("DOMContentLoaded", () => {
     if (imageInput && uploadZone) {
         let currentImageUrl = null;
         let selectedFile = null;
+        let verrouille = false; // après une analyse réussie, on ne peut plus rien rectifier
+
+        // Repas décrit par écrit (quand l'appareil photo n'est pas autorisé)
+        const description = document.getElementById("description-repas");
+        const compteur = document.getElementById("description-compteur");
+        const carteEcrite = document.getElementById("repas-ecrit");
+        const texteValide = () => description && description.value.trim().length >= 3;
+
+        function majBouton() {
+            if (verrouille) return;
+            analyzeButton.disabled = !selectedFile && !texteValide();
+            if (description) description.disabled = Boolean(selectedFile);
+            if (selectedFile) scannerMessage.textContent = "Ta photo est prête. Tu peux lancer l'analyse !";
+            else if (texteValide()) scannerMessage.textContent = "Ta description est prête. Tu peux lancer l'analyse !";
+            else scannerMessage.textContent = "Ajoute une photo ou décris ton repas pour continuer.";
+        }
+
+        if (description) {
+            description.addEventListener("input", () => {
+                compteur.textContent = `${description.value.length} / 600`;
+                majBouton();
+            });
+            // Appareil photo refusé dans le navigateur : on met la description en avant
+            navigator.permissions?.query({ name: "camera" }).then(p => {
+                const signaler = () => {
+                    const refuse = p.state === "denied";
+                    carteEcrite.classList.toggle("alerte", refuse && !verrouille);
+                    if (refuse) document.getElementById("repas-ecrit-aide").textContent =
+                        "L'appareil photo n'est pas autorisé : décris ce que tu as mangé, les aliments et les quantités si tu les connais.";
+                };
+                signaler();
+                p.onchange = signaler;
+            }).catch(() => {});
+        }
+
+        function verrouiller() {
+            verrouille = true;
+            analyzeButton.disabled = true;
+            imageInput.disabled = true;
+            browseButton.disabled = true;
+            if (description) description.disabled = true;
+            carteEcrite?.classList.remove("alerte");
+            document.querySelector(".scanner-upload-column")?.classList.add("scanner-verrouille");
+            scannerMessage.innerHTML = 'Analyse terminée : ce repas est enregistré tel quel et ne peut plus être modifié. '
+                + '<a href="scanner.html">Analyser un autre repas</a>';
+        }
 
         function handleImage(file) {
             // HEIC = format photo des iPhone ; le backend le convertit en JPEG.
@@ -150,6 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 URL.revokeObjectURL(currentImageUrl);
             }
 
+            if (verrouille) return;
             selectedFile = file;
             currentImageUrl = URL.createObjectURL(file);
 
@@ -159,11 +214,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
             uploadEmpty.hidden = true;
             uploadPreview.hidden = false;
-            analyzeButton.disabled = false;
-            scannerMessage.textContent = "Ta photo est prête. Tu peux lancer l'analyse !";
+            majBouton();
         }
 
         function resetImage() {
+            if (verrouille) return;
             imageInput.value = "";
             selectedFile = null;
 
@@ -175,8 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
             imagePreview.src = "";
             uploadEmpty.hidden = false;
             uploadPreview.hidden = true;
-            analyzeButton.disabled = true;
-            scannerMessage.textContent = "Ajoute une photo pour pouvoir continuer.";
+            majBouton();
         }
 
         browseButton.addEventListener("click", () => imageInput.click());
@@ -188,11 +242,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         removeButton.addEventListener("click", resetImage);
 
-        analyzeButton.addEventListener("click", () => {
-            if (!selectedFile) return;
-            analyzeMealFile(selectedFile, () => {
-                scannerMessage.textContent = "Analyse terminée !";
-            });
+        analyzeButton.addEventListener("click", async () => {
+            if (verrouille || (!selectedFile && !texteValide())) return;
+            // Pendant l'analyse, rien ne peut changer
+            analyzeButton.disabled = true;
+            if (description) description.disabled = true;
+            const reussi = await analyzeMealFile(selectedFile, null, selectedFile ? null : description.value.trim());
+            if (reussi) verrouiller();
+            else majBouton(); // échec (limite, réseau…) : rien n'a été analysé, on peut corriger
         });
 
         // Drag & Drop
@@ -210,7 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
             uploadZone.classList.remove("dragging");
 
             const file = event.dataTransfer.files[0];
-            if (file) {
+            if (file && !verrouille) {
                 handleImage(file);
             }
         });

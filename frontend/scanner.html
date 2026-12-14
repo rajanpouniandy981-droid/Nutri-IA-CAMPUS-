@@ -197,6 +197,28 @@
                 </div>
 
 
+                <!-- Sans photo : le repas décrit par écrit -->
+                <div class="scanner-upload-card repas-ecrit" id="repas-ecrit">
+                    <div class="upload-card-top">
+                        <div>
+                            <span class="upload-label">PAS DE PHOTO ?</span>
+                            <h3>Qu'avez-vous mangé ?</h3>
+                        </div>
+                        <div class="upload-top-icon">
+                            <i class="fa-solid fa-pen"></i>
+                        </div>
+                    </div>
+                    <p class="repas-ecrit-aide" id="repas-ecrit-aide">Si l'appareil photo n'est pas autorisé, décris ton repas :
+                        les aliments, et les quantités si tu les connais.</p>
+                    <label class="visually-hidden" for="description-repas">Description du repas</label>
+                    <textarea id="description-repas" rows="3" maxlength="600"
+                        placeholder="Ex. : une assiette de riz avec du poulet au curry, des haricots verts et une pomme"></textarea>
+                    <div class="repas-ecrit-bas">
+                        <span><i class="fa-solid fa-lock"></i> Une fois analysé, le repas ne peut plus être modifié.</span>
+                        <span id="description-compteur">0 / 600</span>
+                    </div>
+                </div>
+
                 <div class="scanner-submit-area">
                     <button type="button" id="analyze-button" class="scanner-analyze-button" disabled>
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
@@ -205,7 +227,7 @@
                     </button>
 
                     <p id="scanner-message">
-                        Ajoute une photo pour pouvoir continuer.
+                        Ajoute une photo ou décris ton repas pour continuer.
                     </p>
                 </div>
 

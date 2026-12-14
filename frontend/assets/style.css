@@ -3241,3 +3241,31 @@ a {
     .entete-espace .marque i { font-size: 20px; }
     .nav-espace a { padding: 9px 7px; }
 }
+
+
+/* =========================================
+   SCANNER : REPAS DÉCRIT PAR ÉCRIT (sans photo)
+========================================= */
+
+.repas-ecrit { margin-top: 17px; }
+.repas-ecrit-aide { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 4px 0 12px; }
+.repas-ecrit textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--background);
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    resize: vertical;
+    min-height: 84px;
+}
+.repas-ecrit textarea:focus { outline: 2px solid var(--jade); border-color: var(--jade-dark); }
+.repas-ecrit textarea:disabled { opacity: .75; cursor: not-allowed; }
+.repas-ecrit.alerte { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(232, 166, 106, .18); }
+.repas-ecrit-bas { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 11px; margin-top: 8px; }
+.scanner-verrouille .upload-zone,
+.scanner-verrouille #remove-image { pointer-events: none; opacity: .7; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
