@@ -65,3 +65,20 @@ def supprimer_compte(user_id: str) -> None:
     url, cle = _config()
     r = requests.delete(f"{url}/auth/v1/admin/users/{user_id}", headers=_entetes(cle), timeout=TIMEOUT)
     r.raise_for_status()
+
+
+def lien_connexion(email: str, redirection: str) -> str:
+    """Crée un lien de connexion à usage unique (magic link) pour ce compte, sans mot de passe."""
+    url, cle = _config()
+    r = requests.post(
+        f"{url}/auth/v1/admin/generate_link",
+        headers=_entetes(cle),
+        json={"type": "magiclink", "email": email, "redirect_to": redirection},
+        timeout=TIMEOUT,
+    )
+    r.raise_for_status()
+    donnees = r.json()
+    lien = donnees.get("action_link") or donnees.get("properties", {}).get("action_link")
+    if not lien:
+        raise RuntimeError("Supabase n'a pas renvoyé de lien de connexion.")
+    return lien

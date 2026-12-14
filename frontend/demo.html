@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Compte de présentation — Nutr'ia</title>
+    <meta name="theme-color" content="#173F32">
+    <link rel="stylesheet" href="assets/polices.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/espace.css">
+    <style>
+        .demo-carte { max-width: 420px; margin: 12vh auto 0; text-align: center; }
+        .demo-carte img { width: 110px; height: auto; }
+        .demo-carte .fa-spinner { font-size: 26px; color: var(--jade-dark); margin: 14px 0; }
+    </style>
+</head>
+<body class="page-espace">
+<!-- Page ouverte par le QR code de la soutenance : connexion au compte de présentation LicenceINFO.
+     Le serveur fabrique un lien de connexion à usage unique ; aucun mot de passe ici. -->
+<main class="conteneur">
+    <section class="carte demo-carte">
+        <img src="Tortue marine souriante en train de saluer.png" alt="">
+        <h1 class="titre-page">Bienvenue sur Nutr'ia</h1>
+        <p id="demo-statut">Connexion au compte de présentation <strong>LicenceINFO</strong>…</p>
+        <i class="fa-solid fa-spinner fa-spin" id="demo-attente" aria-hidden="true"></i>
+        <p class="discret petit" id="demo-patience" hidden>Le serveur se réveille, ça peut prendre jusqu'à une minute.</p>
+        <p class="erreur" id="demo-erreur" role="alert"></p>
+        <p><a href="index.html">Découvrir le site sans compte</a></p>
+    </section>
+</main>
+<script src="js/config.js"></script>
+<script>
+(async () => {
+    const $ = id => document.getElementById(id);
+    // Render (offre gratuite) met parfois ~50 s à se réveiller : on prévient
+    const patience = setTimeout(() => { $("demo-patience").hidden = false; }, 4000);
+    try {
+        const base = window.NUTRI_CONFIG?.API_BASE || "https://nutri-ia-campus.onrender.com/api";
+        const r = await fetch(base + "/demo/lien", { cache: "no-store" });
+        const donnees = await r.json().catch(() => ({}));
+        if (!r.ok || !donnees.lien) throw new Error(donnees.detail || "Connexion impossible pour le moment.");
+        $("demo-statut").textContent = "C'est bon, on t'emmène sur le compte…";
+        location.replace(donnees.lien);
+    } catch (e) {
+        clearTimeout(patience);
+        $("demo-attente").hidden = true;
+        $("demo-patience").hidden = true;
+        $("demo-statut").textContent = "Le compte de présentation n'est pas disponible.";
+        $("demo-erreur").textContent = e.message;
+    }
+})();
+</script>
+</body>
+</html>
