@@ -63,8 +63,11 @@ async function analyzeMealFile(file, onSuccessCallback) {
         const formData = new FormData();
         formData.append("image", file);
 
+        // Connecté·e : on envoie le jeton pour que la limite (1 scan / 20 min) suive le compte
+        const jeton = window.Session?.configuree ? await Session.jeton().catch(() => null) : null;
         const response = await fetch(API_URL, {
             method: "POST",
+            headers: jeton ? { Authorization: `Bearer ${jeton}` } : {},
             body: formData
         });
 

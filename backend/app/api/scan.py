@@ -1,12 +1,37 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, UploadFile, File, Header, HTTPException, Request
 from backend.app.models.schemas import ScanResponse
+from backend.app.services import limite_scans, supabase_admin
 from backend.app.services.claude_service import analyze_tray_with_mascot
 
 router = APIRouter()
 TAILLE_MAX_OCTETS = 15 * 1024 * 1024  # 15 Mo : largement assez pour une photo de téléphone
 
+def _adresse_ip(request: Request) -> str:
+    # Render passe par Cloudflare : la vraie adresse est dans ces en-têtes, posés par le proxy
+    for entete in ("cf-connecting-ip", "true-client-ip"):
+        if request.headers.get(entete):
+            return request.headers[entete].strip()
+    transmis = request.headers.get("x-forwarded-for")
+    if transmis:
+        return transmis.split(",")[-1].strip()  # la dernière adresse est ajoutée par le proxy, pas par le client
+    return request.client.host if request.client else "inconnue"
+
+
+def _cle_limite(request: Request, authorization: str | None) -> str:
+    """Le compte si la personne est connectée, sinon son adresse IP."""
+    if authorization and authorization.startswith("Bearer "):
+        try:
+            utilisateur = supabase_admin.utilisateur_depuis_jeton(authorization.removeprefix("Bearer "))
+        except Exception:
+            utilisateur = None  # Supabase injoignable ou pas configuré : on se rabat sur l'IP
+        if utilisateur:
+            return "compte:" + utilisateur["id"]
+    return "ip:" + _adresse_ip(request)
+
+
 @router.post("/scan", response_model=ScanResponse)
-async def scan_meal(image: UploadFile = File(...)):
+async def scan_meal(request: Request, image: UploadFile = File(...),
+                    authorization: str | None = Header(default=None)):
     """
     Reçoit la photo du plateau CROUS, l'envoie à Claude
     et renvoie la réponse vivante de la mascotte !
@@ -18,13 +43,28 @@ async def scan_meal(image: UploadFile = File(...)):
     if len(image_bytes) > TAILLE_MAX_OCTETS:
         raise HTTPException(status_code=413, detail="La photo est trop lourde (15 Mo maximum).")
 
-    # 3. Appel de notre expert Claude
+    # 3. Limite : 1 analyse réussie toutes les 20 minutes (par compte, ou par adresse IP sans compte)
+    cle = _cle_limite(request, authorization)
+    attente = limite_scans.reserver(cle)
+    if attente:
+        minutes = max(1, round(attente / 60))
+        raise HTTPException(
+            status_code=429,
+            detail=f"Tu as déjà scanné un repas il y a peu : tu pourras en analyser un autre dans "
+                   f"{minutes} minute{'s' if minutes > 1 else ''} (1 scan toutes les 20 minutes).",
+            headers={"Retry-After": str(attente)},
+        )
+
+    # 4. Appel de notre expert Claude
+    reussi = False
     try:
         result = await analyze_tray_with_mascot(
             image_bytes=image_bytes, 
             mime_type=image.content_type or "image/jpeg"
         )
-        return ScanResponse(**result)
+        reponse = ScanResponse(**result)
+        reussi = True
+        return reponse
 
     except ValueError as e:
         # Format d'image, clé API, réponse illisible... : message clair pour l'étudiant
@@ -32,3 +72,5 @@ async def scan_meal(image: UploadFile = File(...)):
     except Exception as e:
         print(f"Erreur inattendue pendant le scan : {e!r}")
         raise HTTPException(status_code=500, detail="Erreur inattendue pendant l'analyse. Réessaie.")
+    finally:
+        limite_scans.terminer(cle, reussi)
