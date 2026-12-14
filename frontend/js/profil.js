@@ -24,7 +24,7 @@
     // ---------- En-tête ----------
     function afficherEntete() {
         const prenom = profil.prenom?.trim();
-        $("avatar").textContent = (prenom || utilisateur.email || "?").charAt(0).toUpperCase();
+        Avatar.remplir($("avatar"), { photo: profil.photo, prenom, email: utilisateur.email });
         $("nom-profil").textContent = prenom || "Mon profil";
         const details = [];
         const age = Sante.age(profil.date_naissance);

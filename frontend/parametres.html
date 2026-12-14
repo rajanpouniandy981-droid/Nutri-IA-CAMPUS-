@@ -43,6 +43,21 @@
         <!-- INFORMATIONS -->
         <section class="carte">
             <h2><i class="fa-solid fa-id-card"></i> Mes informations</h2>
+            <div class="choix-photo">
+                <div class="avatar" id="apercu-photo" aria-hidden="true"></div>
+                <div>
+                    <strong>Ma photo de profil</strong>
+                    <p class="discret petit">Facultative. Elle est recadrée en carré et réduite avant l'envoi ; seul toi la vois.</p>
+                    <div class="boutons-photo">
+                        <label class="bouton-secondaire petit-bouton">
+                            <i class="fa-solid fa-camera"></i> Choisir une photo
+                            <input type="file" id="fichier-photo" accept="image/jpeg,image/png,image/webp" hidden>
+                        </label>
+                        <button type="button" class="bouton-lien" id="retirer-photo" hidden>Retirer la photo</button>
+                    </div>
+                    <p class="erreur" id="erreur-photo" role="alert"></p>
+                </div>
+            </div>
             <form class="formulaire" id="form-infos">
                 <label>Prénom ou pseudo
                     <input type="text" name="prenom" maxlength="40" autocomplete="given-name">
@@ -201,6 +216,7 @@
 <script src="js/config.js"></script>
 <script src="js/sante.js"></script>
 <script src="js/session.js"></script>
+<script src="js/avatar.js"></script>
 <script src="js/push.js"></script>
 <script src="js/parametres.js"></script>
 </body>

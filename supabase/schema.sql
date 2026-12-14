@@ -100,6 +100,10 @@ alter table public.profils add column if not exists boussole jsonb
 -- Objectif choisi sur l'accueil (avant : seulement sur l'appareil, donc partagé entre comptes)
 alter table public.profils add column if not exists objectif text
     check (objectif in ('Équilibre & forme', 'Prise de masse', 'Sèche', 'Perte de poids'));
+-- Photo de profil : petite image (256 × 256, JPEG) réduite dans le navigateur avant l'envoi,
+-- gardée dans la ligne du profil (protégée par RLS, exportée et supprimée avec le compte)
+alter table public.profils add column if not exists photo text
+    check (photo like 'data:image/jpeg;base64,%' and octet_length(photo) <= 150000);
 -- Phrase de singularité donnée par la plateforme LIANA (facultative, écrite par l'étudiant)
 alter table public.profils add column if not exists phrase_liana text
     check (char_length(phrase_liana) <= 600);

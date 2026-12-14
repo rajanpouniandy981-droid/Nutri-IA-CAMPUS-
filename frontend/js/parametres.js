@@ -45,6 +45,37 @@
         }
     });
 
+    // ---------- Photo de profil ----------
+    function afficherPhoto() {
+        Avatar.remplir($("apercu-photo"), { photo: profil.photo, prenom: profil.prenom, email: utilisateur.email });
+        $("retirer-photo").hidden = !profil.photo;
+    }
+
+    $("fichier-photo").addEventListener("change", async e => {
+        const fichier = e.target.files[0];
+        e.target.value = "";
+        if (!fichier) return;
+        $("erreur-photo").textContent = "";
+        try {
+            await majProfil({ photo: await Avatar.reduire(fichier) });
+            afficherPhoto();
+        } catch (err) {
+            $("erreur-photo").textContent = /column|schema/i.test(err.message)
+                ? "La photo ne peut pas encore être enregistrée : la base de données doit être mise à jour."
+                : err.message;
+        }
+    });
+
+    $("retirer-photo").addEventListener("click", async () => {
+        $("erreur-photo").textContent = "";
+        try {
+            await majProfil({ photo: null });
+            afficherPhoto();
+        } catch (err) {
+            $("erreur-photo").textContent = "Erreur : " + err.message;
+        }
+    });
+
     // ---------- Rythme de vie ----------
     const formRythme = $("form-rythme");
     const CHAMPS_RYTHME = ["semaine", "deplacements", "repas", "energie", "gouts", "pas_aimes", "envies"];
@@ -358,6 +389,7 @@
 
     // ---------- Démarrage ----------
     function afficherTout() {
+        afficherPhoto();
         remplirInfos();
         remplirRythme();
         afficherSante();

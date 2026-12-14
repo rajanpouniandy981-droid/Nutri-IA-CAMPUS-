@@ -712,3 +712,10 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .phrase-liana-profil { margin: 6px 0 0; font-style: italic; color: var(--deep-green); max-width: 60ch; line-height: 1.5; }
 .phrase-liana-profil[hidden] { display: none; }
+
+/* Photo de profil (Modifier mon profil) */
+.choix-photo { display: flex; gap: 18px; align-items: center; margin-bottom: 18px; }
+.choix-photo p { margin: 4px 0 8px; }
+.boutons-photo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.boutons-photo label { cursor: pointer; }
+.choix-photo .erreur:empty { display: none; }
