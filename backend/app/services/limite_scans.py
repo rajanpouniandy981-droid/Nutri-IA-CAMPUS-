@@ -1,5 +1,9 @@
 """
-Limite d'utilisation du scan : 1 analyse toutes les 20 minutes.
+Limite d'utilisation du scan.
+
+Plus d'attente entre deux scans (DELAI_SECONDES = 0, à la demande de l'équipe) : on peut
+scanner autant qu'on veut. On garde seulement une protection contre deux envois en même
+temps pour la même personne (double-clic). Pour remettre une attente, changer DELAI_SECONDES.
 
 - Personne connectée : la limite suit le compte (même sur plusieurs appareils).
 - Sans compte : la limite suit l'adresse IP.
@@ -11,7 +15,7 @@ C'est suffisant ici (un seul serveur Render) pour éviter qu'on vide les crédit
 import threading
 import time
 
-DELAI_SECONDES = 20 * 60
+DELAI_SECONDES = 0  # était 20 * 60 (1 scan toutes les 20 minutes)
 
 _derniers: dict[str, float] = {}   # clé (compte ou IP) -> heure de la dernière analyse réussie
 _en_cours: set[str] = set()        # analyses en train de se faire (évite deux envois simultanés)
@@ -38,7 +42,7 @@ def reserver(cle: str) -> int:
 
 
 def terminer(cle: str, reussi: bool) -> None:
-    """À appeler après l'analyse : seule une analyse réussie lance les 20 minutes d'attente."""
+    """À appeler après l'analyse : seule une analyse réussie lance l'attente (s'il y en a une)."""
     with _verrou:
         _en_cours.discard(cle)
         if reussi:

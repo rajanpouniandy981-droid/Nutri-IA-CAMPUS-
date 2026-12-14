@@ -64,16 +64,20 @@ async def scan_texte(request: Request, repas: RepasDecrit,
 
 
 async def _analyser_avec_limite(request: Request, authorization: str | None, analyse) -> ScanResponse:
-    # Limite : 1 analyse réussie toutes les 20 minutes (par compte, ou par adresse IP sans compte),
-    # photo ou texte confondus
+    # Une seule analyse à la fois par personne (compte, ou adresse IP sans compte) ;
+    # plus d'attente entre deux scans (voir limite_scans.DELAI_SECONDES)
     cle = _cle_limite(request, authorization)
     attente = limite_scans.reserver(cle)
     if attente:
-        minutes = max(1, round(attente / 60))
+        if limite_scans.DELAI_SECONDES:
+            minutes = max(1, round(attente / 60))
+            detail = (f"Tu as déjà scanné un repas il y a peu : tu pourras en analyser un autre dans "
+                      f"{minutes} minute{'s' if minutes > 1 else ''}.")
+        else:
+            detail = "Une analyse est déjà en cours : attends qu'elle se termine."
         raise HTTPException(
             status_code=429,
-            detail=f"Tu as déjà scanné un repas il y a peu : tu pourras en analyser un autre dans "
-                   f"{minutes} minute{'s' if minutes > 1 else ''} (1 scan toutes les 20 minutes).",
+            detail=detail,
             headers={"Retry-After": str(attente)},
         )
 

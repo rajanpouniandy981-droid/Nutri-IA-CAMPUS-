@@ -61,7 +61,7 @@ async function analyzeMealFile(file, onSuccessCallback, description = null) {
     showModalLoading(getCurrentGoal());
 
     try {
-        // Connecté·e : on envoie le jeton pour que la limite (1 scan / 20 min) suive le compte
+        // Connecté·e : on envoie le jeton pour que la protection anti-double-envoi suive le compte
         const jeton = window.Session?.configuree ? await Session.jeton().catch(() => null) : null;
         const headers = jeton ? { Authorization: `Bearer ${jeton}` } : {};
         let response;
